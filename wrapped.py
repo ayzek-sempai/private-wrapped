@@ -103,7 +103,7 @@ class Client:
                     sys.exit("GitHub rejected the token (401). Run `gh auth login` again or check GH_TOKEN.")
                 if e.code == 404:
                     return None
-                raise RuntimeError(f"GitHub API {e.code} for {path}: {body[:300]}")
+                raise RuntimeError(f"GitHub API {e.code} for {path}: {body[:300]}") from None
             except urllib.error.URLError:
                 time.sleep(3 * (attempt + 1))
         raise RuntimeError("GitHub API kept failing for " + path)
@@ -131,8 +131,7 @@ def search_windowed(client, kind, base_q, start, end, label):
         pages = min((total + 99) // 100, 10)
         for page in range(1, pages + 1):
             data = client.get(path, {"q": q, "per_page": 100, "page": page}, search=True)
-            for it in (data or {}).get("items", []):
-                yield it
+            yield from (data or {}).get("items", [])
         log(f"  {a} .. {b}: {total} {label}")
 
     yield from window(start, end)
@@ -188,6 +187,65 @@ def collect(client, login, year):
     return commits, prs, reviewed, repos
 
 
+def demo_data(year):
+    """Deterministic fake activity so the page can be tried (and developed) without a token."""
+    import random
+
+    rnd = random.Random(year)
+    # name, private, language, relative weight
+    repos = [
+        ("acme-corp/payments-api", True, "Go", 30),
+        ("acme-corp/web-app", True, "TypeScript", 26),
+        ("acme-corp/infra", True, "HCL", 14),
+        ("acme-corp/mobile", True, "Kotlin", 6),
+        ("demo-user/side-project", True, "Python", 12),
+        ("demo-user/open-source-lib", False, "Python", 8),
+        ("demo-user/dotfiles", False, "Shell", 4),
+    ]
+    repos.sort(key=lambda r: r[0])
+    weights = [r[3] for r in repos]
+    today = dt.date.today()
+    end = min(dt.date(year, 12, 31), today) if year == today.year else dt.date(year, 12, 31)
+    month_boost = [0.5, 0.6, 0.9, 0.8, 0.7, 0.9, 0.4, 0.5, 1.0, 1.2, 1.6, 1.0]
+    hour_w = [5, 5, 3, 2, 1, 1, 1, 1, 2, 4, 6, 7, 5, 6, 8, 8, 8, 7, 5, 6, 7, 7, 6, 6]
+    commits, prs = [], []
+    day = dt.date(year, 1, 1)
+    streak_left = 0
+    while day <= end:
+        if streak_left == 0 and rnd.random() < 0.03:
+            streak_left = rnd.randint(4, 12)
+        p = 0.85 if streak_left else (0.22 if day.weekday() < 5 else 0.12) * month_boost[day.month - 1]
+        streak_left = max(0, streak_left - 1)
+        if rnd.random() < p:
+            n = 1 + int(rnd.expovariate(0.28) * month_boost[day.month - 1])
+            focus = rnd.choices(range(len(repos)), weights=weights)[0]
+            for _ in range(min(n, 40)):
+                ri = focus if rnd.random() < 0.7 else rnd.choices(range(len(repos)), weights=weights)[0]
+                h = rnd.choices(range(24), weights=hour_w)[0]
+                ts = dt.datetime(day.year, day.month, day.day, h, rnd.randrange(60), rnd.randrange(60))
+                commits.append([ri, ts.strftime("%Y-%m-%dT%H:%M:%SZ")])
+                if rnd.random() < 0.3:
+                    prs.append([ri, ts.strftime("%Y-%m-%dT%H:%M:%SZ"), 1 if rnd.random() < 0.94 else 0])
+        day += dt.timedelta(days=1)
+    return {
+        "login": "demo-user", "name": "Demo User", "year": year, "demo": True,
+        "generated": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "repos": [{"name": n, "private": pv, "language": lang, "stars": 0, "owner_is_user": n.startswith("demo-user/")}
+                  for n, pv, lang, _ in repos],
+        "commits": commits, "prs": prs, "reviewed": 14,
+    }
+
+
+def write_page(data, out_path, open_after):
+    template = (HERE / "template.html").read_text(encoding="utf-8")
+    payload = json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
+    out = Path(out_path)
+    out.write_text(template.replace("/*__DATA__*/null", payload), encoding="utf-8")
+    log(f"\nDone: {out.resolve()}")
+    if open_after:
+        webbrowser.open(out.resolve().as_uri())
+
+
 def main():
     ap = argparse.ArgumentParser(description="Build a GitHub Wrapped page that includes private and org repos.")
     ap.add_argument("--year", type=int, default=dt.date.today().year)
@@ -195,7 +253,12 @@ def main():
     ap.add_argument("--token", help="GitHub token (default: GH_TOKEN, GITHUB_TOKEN or `gh auth token`)")
     ap.add_argument("--out", help="output file (default: wrapped-<year>.html)")
     ap.add_argument("--open", action="store_true", help="open the page when done")
+    ap.add_argument("--demo", action="store_true", help="use fake sample data, no token or network needed")
     args = ap.parse_args()
+
+    if args.demo:
+        write_page(demo_data(args.year), args.out or f"wrapped-{args.year}-demo.html", args.open)
+        return
 
     client = Client(find_token(args.token))
     me = client.get("/user")
@@ -222,15 +285,8 @@ def main():
         "prs": [[idx[r], d, 1 if m else 0] for r, d, m in prs],
         "reviewed": reviewed,
     }
-    template = (HERE / "template.html").read_text(encoding="utf-8")
-    payload = json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
-    html = template.replace("/*__DATA__*/null", payload)
-    out = Path(args.out or f"wrapped-{args.year}.html")
-    out.write_text(html, encoding="utf-8")
-    log(f"\nDone: {out.resolve()}")
+    write_page(data, args.out or f"wrapped-{args.year}.html", args.open)
     log("Open it, then use the Privacy panel to blur, rename or hide any repo before sharing.")
-    if args.open:
-        webbrowser.open(out.resolve().as_uri())
 
 
 if __name__ == "__main__":

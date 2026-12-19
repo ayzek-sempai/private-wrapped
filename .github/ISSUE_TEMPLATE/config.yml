@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and ideas
+    url: https://github.com/ayzek-sempai/private-wrapped/discussions
+    about: Ask how something works or float an idea before opening an issue.
+  - name: Report a security problem privately
+    url: https://github.com/ayzek-sempai/private-wrapped/security/advisories/new
+    about: Please do not open a public issue for vulnerabilities.

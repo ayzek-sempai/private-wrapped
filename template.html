@@ -60,7 +60,9 @@
   .scard .g span{font-size:13px;color:var(--mute)}
 
   /* shareable card */
-  #cardview{height:100vh;display:flex;justify-content:center;align-items:center;overflow:hidden}
+  #cardview{height:100vh;padding-top:56px;display:flex;justify-content:center;align-items:center;overflow:hidden}
+  body.bare #bar{display:none}
+  body.bare #cardview{padding-top:0}
   #stage{width:720px;height:1280px;flex:none;transform-origin:center center}
   .card{width:720px;height:1280px;background:#0a0a0a;color:#fff;padding:30px;display:flex;flex-direction:column;gap:18px;font-family:"Segoe UI",Inter,system-ui,sans-serif}
   .card .head{display:flex;gap:26px;align-items:center}
@@ -116,6 +118,7 @@
 <div id="bar">
   <button id="bStory" class="on">Story</button>
   <button id="bCard">Card</button>
+  <span id="demoTag" class="tag" hidden>demo data, not a real account</span>
   <span class="sp"></span>
   <button id="bPriv">Privacy &amp; names</button>
   <button id="bSave" title="Download a copy with your hide/rename choices baked in">Save safe copy</button>
@@ -280,7 +283,7 @@ function heatCells(cal, kind) {
 function renderCard(s) {
   const maxM = Math.max(...s.months,1), langs = s.langs;
   const initials = (RAW.name || RAW.login).split(/\s+/).map(w => w[0]).join('').slice(0,2).toUpperCase();
-  const avatar = ST.showAvatar
+  const avatar = ST.showAvatar && !RAW.demo
     ? `<img src="https://github.com/${encodeURIComponent(RAW.login)}.png?size=300" alt="" onerror="var p=this.parentNode;p.textContent='${esc(initials)}'">` : esc(initials);
   const off = (new Date(s.cal[0][0] + 'T00:00:00Z').getUTCDay() + 6) % 7;
   $('#card').innerHTML = `
@@ -306,7 +309,7 @@ function renderCard(s) {
   fit();
 }
 function fit() {
-  const st = $('#stage'), s = Math.min(innerWidth/720, (innerHeight)/1280, 1);
+  const st = $('#stage'), s = Math.min(innerWidth/720, (innerHeight - (document.body.classList.contains('bare') ? 0 : 56))/1280, 1);
   st.style.transform = `scale(${s})`; st.style.margin = `${-(1280*(1-s))/2}px ${-(720*(1-s))/2}px`;
 }
 addEventListener('resize', fit);
@@ -406,7 +409,7 @@ function saveSafeCopy() {
       owner_is_user: o.toLowerCase() === RAW.login.toLowerCase() });
   });
   const dataOut = { login: RAW.login, name: ST.showName ? RAW.name : null, year: RAW.year, generated: RAW.generated, reviewed: RAW.reviewed,
-    sanitized: true, preset: { tz: ST.tz, showName: ST.showName, showAvatar: ST.showAvatar },
+    sanitized: true, demo: !!RAW.demo, preset: { tz: ST.tz, showName: ST.showName, showAvatar: ST.showAvatar },
     repos, commits: RAW.commits.filter(c => keep[c[0]]).map(c => [remap[c[0]], c[1]]), prs: RAW.prs.filter(p => keep[p[0]]).map(p => [remap[p[0]], p[1], p[2]]) };
   const doc = document.documentElement.cloneNode(true);
   doc.querySelector('#data').textContent = JSON.stringify(dataOut).replace(/<\//g, '<\\/');
@@ -419,7 +422,7 @@ function saveSafeCopy() {
 
 // ---------- wiring ----------
 function setView(v) {
-  document.body.className = 'view-' + v; document.documentElement.className = v === 'story' ? 'story' : '';
+  document.body.className = 'view-' + v + (location.hash === '#cardonly' ? ' bare' : ''); document.documentElement.className = v === 'story' ? 'story' : '';
   $('#bStory').classList.toggle('on', v === 'story'); $('#bCard').classList.toggle('on', v === 'card');
   if (v === 'card') fit();
 }
@@ -431,7 +434,11 @@ $('#bSave').onclick = () => {
 };
 document.title = `GitHub Wrapped ${RAW.year} - @${RAW.login}`;
 document.documentElement.className = 'story';
+if (RAW.demo) $('#demoTag').hidden = false;
 render();
+// deep links: page.html#card, #cardonly (no toolbar, used for screenshots) and #privacy
+if (location.hash === '#card' || location.hash === '#cardonly') setView('card');
+if (location.hash === '#privacy') { buildPanel(); $('#panel').classList.add('open'); }
 </script>
 </body>
 </html>

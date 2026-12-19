@@ -1,0 +1,22 @@
+name: Feature request
+description: Suggest an improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: A sketch or a description is fine. Mention whether you would like to build it.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Fits the project
+      options:
+        - label: It keeps everything local (no data sent to any server except api.github.com)
+          required: true

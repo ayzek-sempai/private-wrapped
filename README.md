@@ -3,13 +3,20 @@
 Your **GitHub Wrapped**, including the **private and organization repos** that public wrapped tools can't see.
 
 - Runs **entirely on your machine**. The only network calls go to `api.github.com` (plus your avatar from `github.com`). Nothing is uploaded anywhere.
+**[Try the live demo](https://ayzek-sempai.github.io/private-wrapped/)** (fake data, nothing to install)
+
+<p>
+  <img src="docs/card.png" alt="Shareable card built from demo data" width="260">
+  <img src="docs/privacy.png" alt="Privacy panel: choose per repo to show, blur, rename, hide or exclude" width="520">
+</p>
+
 - Produces **one self-contained HTML file**: a scrollable story plus a shareable 9:16 card.
 - A built-in **Privacy panel** lets you pick, per repo, whether to show, blur, rename, hide the name of, or completely exclude it. You can also alias whole orgs (for example, `my-employer` becomes `company`).
 - **Save safe copy** exports a file with those choices baked in, so you can share it without leaking names.
 
 ## Quick start
 
-You need Python 3.8+ (standard library only, no `pip install`) and a GitHub login.
+You need Python 3.9+ (standard library only, no `pip install`) and a GitHub login. To just look around first, run `python wrapped.py --demo --open`: fake data, no token, no network.
 
 ```bash
 git clone https://github.com/ayzek-sempai/private-wrapped.git
@@ -32,6 +39,7 @@ Options:
 | `--out file.html` | Output path (default `wrapped-<year>.html`) |
 | `--token TOKEN` | Use a specific token instead of `GH_TOKEN` / `GITHUB_TOKEN` / `gh auth token` |
 | `--open` | Open the result in your browser |
+| `--demo` | Use fake sample data. No token or network needed |
 
 ### No GitHub CLI?
 
@@ -74,12 +82,17 @@ Org rows let you set an **alias** and/or **blur** for all repos under that org. 
 - GitHub's search API is rate limited (30 requests/minute), so a busy year can take a few minutes. The script waits and retries automatically.
 - The shareable card avatar loads from `github.com`. Uncheck "Show my avatar" to avoid that request.
 
+## Contributing
+
+Contributions are welcome. You can develop against the demo data without any token. See [CONTRIBUTING.md](CONTRIBUTING.md), pick a [good first issue](https://github.com/ayzek-sempai/private-wrapped/labels/good%20first%20issue), or ask in [Discussions](https://github.com/ayzek-sempai/private-wrapped/discussions). Changes to `main` go through pull requests with one maintainer approval. Security issues: see [SECURITY.md](SECURITY.md).
+
 ## Files
 
 | File | Purpose |
 | --- | --- |
-| `wrapped.py` | Fetches your activity and embeds it into the template |
+| `wrapped.py` | Fetches your activity (or builds demo data) and embeds it into the template |
 | `template.html` | The page: story, card, privacy controls, safe-copy export |
+| `tests/smoke.mjs` | jsdom test that checks the page and the safe-copy export |
 
 ## License
 
