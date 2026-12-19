@@ -6,6 +6,6 @@
     "test": "python wrapped.py --demo --out demo.tmp.html && node tests/smoke.mjs demo.tmp.html"
   },
   "devDependencies": {
-    "jsdom": "^26.0.0"
+    "jsdom": "^31.3.0"
   }
 }
