@@ -1,6 +1,6 @@
 name: Demo site
 
-# Publishes the demo page (fake data only) to GitHub Pages.
+# Publishes the web edition (builds in the visitor's browser) and a demo page (fake data only) to GitHub Pages.
 on:
   push:
     branches: [main]
@@ -28,7 +28,11 @@ jobs:
           python-version: "3.12"
       - run: |
           mkdir site
-          python wrapped.py --demo --out site/index.html
+          # the web edition: builds your Wrapped in the visitor's browser
+          cp web/index.html web/collect.js template.html site/
+          cp -r fonts site/fonts
+          # a demo with made-up data
+          python wrapped.py --demo --out site/demo.html
           cp -r docs site/docs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

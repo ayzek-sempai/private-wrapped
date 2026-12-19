@@ -3,153 +3,306 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
 <title>GitHub Wrapped</title>
+<style>/*__FONTS__*/</style>
 <style>
-  :root{--bg:#0b0d17;--ink:#f4f1ff;--mute:#9a97b8;--a:#7c5cff;--b:#00e5a8;--c:#ff5c93;--d:#ffb84d}
-  *{box-sizing:border-box;margin:0}
-  body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,"Segoe UI",sans-serif;overflow-x:hidden}
-  html.story{scroll-snap-type:y mandatory;scroll-behavior:smooth}
+  :root{
+    --ink:#15121C;--ink2:#221D2E;--cream:#F4EFE6;--lime:#C8F23C;--pink:#FF5FA8;--violet:#5B34F2;--orange:#FF7A30;
+    --display:'Bricolage Grotesque',system-ui,'Segoe UI',Arial,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,Consolas,'Courier New',monospace;
+    --pad:clamp(22px,6vw,104px);
+    --t-mega:clamp(60px,min(14.5vw,21vh),210px);
+    --t-huge:clamp(44px,min(9vw,13vh),124px);
+    --t-title:clamp(30px,min(5.2vw,8vh),72px);
+    --t-lead:clamp(19px,2.5vw,38px);
+    --t-body:clamp(15px,1.45vw,22px);
+    --t-eye:clamp(12px,1.3vw,18px);
+    --k:1;
+  }
+  @media (max-width:700px){:root{--k:.6}.deco.br,.deco.bl{display:none}section .strip{gap:0}}
+  @media (max-width:520px){.rname .tag{display:none}}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--ink)}
+  body{background:var(--ink);color:var(--cream);font-family:var(--display);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+  html.story{scroll-snap-type:y proximity}
   body.view-card #story,body.view-story #cardview{display:none}
-  body.view-card{overflow:hidden;background:#1a1a1a}
+  body.view-card{overflow:hidden}
   .blur{filter:blur(7px);user-select:none}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  button{font:inherit;cursor:pointer}
+  :focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+  .bg-lime :focus-visible,.bg-cream :focus-visible{outline-color:var(--violet)}
+  .skip{position:fixed;left:12px;top:-60px;z-index:50;background:var(--lime);color:var(--ink);font-family:var(--mono);font-weight:700;padding:10px 16px;border-radius:999px}
+  .skip:focus{top:12px}
 
-  /* top bar */
+  /* ---------- top bar ---------- */
   #bar{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;gap:8px;align-items:center;padding:12px 14px;pointer-events:none}
   #bar>*{pointer-events:auto}
-  #bar button,.btn{background:#ffffff1a;color:var(--ink);border:1px solid #ffffff33;padding:8px 14px;border-radius:99px;font:inherit;font-size:13px;cursor:pointer;backdrop-filter:blur(8px)}
-  #bar button.on{background:var(--b);color:#04130e;border-color:var(--b);font-weight:700}
-  #bar .sp{flex:1}
+  #bar .sp{flex:1;pointer-events:none}
+  .btn{background:rgba(21,18,28,.72);color:var(--cream);border:1.5px solid rgba(244,239,230,.35);padding:8px 15px;border-radius:999px;font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:.02em;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);min-height:36px}
+  .btn:hover{border-color:var(--cream)}
+  .btn.on{background:var(--lime);color:var(--ink);border-color:var(--ink)}
+  .btn.big{font-size:clamp(14px,1.4vw,18px);padding:14px 26px;min-height:48px}
+  .btn.solid{background:var(--lime);color:var(--ink);border-color:var(--lime)}
+  @media (max-width:520px){#bar{gap:6px;padding:10px}#bar .btn{padding:7px 11px;font-size:12px}#bar .lg{display:none}}
 
-  /* story */
-  section{min-height:100vh;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:9vh 6vw 6vh;position:relative;overflow:hidden}
-  section::before{content:"";position:absolute;inset:-20%;z-index:0;opacity:.55;filter:blur(80px);background:radial-gradient(40% 40% at 20% 20%,var(--g1,#7c5cff) 0,transparent 70%),radial-gradient(40% 40% at 80% 80%,var(--g2,#00e5a8) 0,transparent 70%)}
-  section>*{position:relative;z-index:1}
-  .k{font-size:clamp(14px,1.6vw,18px);letter-spacing:.18em;text-transform:uppercase;color:var(--mute);margin-bottom:1.2rem}
-  .big{font-size:clamp(72px,17vw,220px);font-weight:900;line-height:.95;letter-spacing:-.04em;background:linear-gradient(135deg,var(--ink),var(--x,#b9a8ff));-webkit-background-clip:text;background-clip:text;color:transparent}
-  h1{font-size:clamp(40px,8vw,110px);font-weight:900;letter-spacing:-.03em;line-height:1}
-  p.s{font-size:clamp(18px,2.4vw,30px);max-width:28ch;margin-top:1.4rem;color:#dcd8f5;line-height:1.3}
-  p.s b{color:var(--ink)}
-  .tiny{font-size:14px;color:var(--mute);margin-top:1.6rem;max-width:52ch}
-  .bars{display:flex;gap:6px;align-items:flex-end;height:220px;margin-top:2rem;width:min(900px,90vw)}
-  .bars div{flex:1;border-radius:6px 6px 2px 2px;background:linear-gradient(var(--b),var(--a));min-height:3px;position:relative}
-  .bars div.hi{background:linear-gradient(var(--d),var(--c))}
-  .bars div span{position:absolute;bottom:-26px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--mute)}
-  .list{width:min(720px,90vw);margin-top:2rem;text-align:left}
-  .row{display:grid;grid-template-columns:2.2rem 1fr auto;gap:.9rem;align-items:center;padding:.7rem 0;border-bottom:1px solid #ffffff18;font-size:clamp(16px,2vw,22px)}
-  .row i{font-style:normal;color:var(--mute);font-weight:700}
-  .row em{font-style:normal;font-weight:800;color:var(--b)}
-  .row .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .row .bar{grid-column:2/4;height:6px;border-radius:3px;background:#ffffff14;overflow:hidden}
-  .row .bar u{display:block;height:100%;background:linear-gradient(90deg,var(--a),var(--b))}
-  .tag{font-size:11px;padding:2px 8px;border-radius:99px;margin-left:.6rem;border:1px solid #ffffff30;color:var(--mute);vertical-align:middle}
-  .heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:3px;margin-top:2rem;width:min(1000px,94vw)}
-  .heat div{aspect-ratio:1;border-radius:3px;background:#ffffff0f}
-  .nav{position:fixed;right:18px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;z-index:9}
+  /* ---------- story sections ---------- */
+  section{min-height:100vh;min-height:100svh;scroll-snap-align:start;position:relative;overflow:hidden;display:flex;flex-direction:column;padding:calc(var(--pad)*.75 + 48px) var(--pad) calc(var(--pad)*.55)}
+  .c{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;width:100%;max-width:1320px;margin:0 auto}
+  .grow{flex:1;min-height:clamp(18px,4vh,48px)}
+  .bg-ink{background:var(--ink);color:var(--cream);--acc:var(--lime);--hi:var(--lime);--ctx:#7A7290;--track:rgba(244,239,230,.14);--chip-bg:var(--lime);--chip-fg:var(--ink);--tile-bg:var(--ink2);--tile-fg:var(--cream)}
+  .bg-violet{background:var(--violet);color:var(--cream);--acc:var(--lime);--hi:var(--lime);--ctx:#B9A8FF;--track:rgba(244,239,230,.2);--chip-bg:var(--lime);--chip-fg:var(--ink);--tile-bg:var(--ink);--tile-fg:var(--cream)}
+  .bg-lime{background:var(--lime);color:var(--ink);--acc:var(--ink);--hi:var(--ink);--ctx:#6B7A2A;--track:rgba(21,18,28,.16);--chip-bg:var(--ink);--chip-fg:var(--cream);--tile-bg:var(--ink);--tile-fg:var(--cream)}
+  .bg-pink{background:var(--pink);color:var(--ink);--acc:var(--ink);--hi:var(--ink);--ctx:#8A1F55;--track:rgba(21,18,28,.16);--chip-bg:var(--ink);--chip-fg:var(--cream);--tile-bg:var(--ink);--tile-fg:var(--cream)}
+  .bg-orange{background:var(--orange);color:var(--ink);--acc:var(--ink);--hi:var(--ink);--ctx:#823510;--track:rgba(21,18,28,.16);--chip-bg:var(--ink);--chip-fg:var(--cream);--tile-bg:var(--ink);--tile-fg:var(--cream)}
+  .bg-cream{background:var(--cream);color:var(--ink);--acc:var(--violet);--hi:var(--violet);--ctx:#8A8198;--track:rgba(21,18,28,.1);--chip-bg:var(--ink);--chip-fg:var(--cream);--tile-bg:var(--ink);--tile-fg:var(--cream)}
+  .tile-fg-acc{color:var(--lime)}
+  .bg-ink .tile-fg-acc{color:var(--lime)}
+
+  .eye{font-family:var(--mono);font-size:var(--t-eye);font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+  .mega{font-size:var(--t-mega);font-weight:800;line-height:.92;letter-spacing:-.04em}
+  .huge{font-size:var(--t-huge);font-weight:800;line-height:.98;letter-spacing:-.035em}
+  .title{font-size:var(--t-title);font-weight:800;line-height:1.06;letter-spacing:-.025em;max-width:22ch}
+  .title.wide{max-width:30ch}
+  .lead{font-size:var(--t-lead);font-weight:500;line-height:1.22;letter-spacing:-.01em;max-width:34ch}
+  .body{font-size:var(--t-body);line-height:1.45;max-width:58ch}
+  .mono{font-family:var(--mono)}
+  .acc{color:var(--acc)}
+  .mt1{margin-top:clamp(8px,1.4vh,16px)}.mt2{margin-top:clamp(14px,2.6vh,30px)}.mt3{margin-top:clamp(22px,4.4vh,56px)}
+  .foot{font-family:var(--mono);font-size:clamp(11px,1vw,14px);line-height:1.4;margin-top:clamp(18px,3vh,36px);opacity:.85}
+  .bg-violet .foot{opacity:1}
+  .chips{display:flex;flex-wrap:wrap;gap:clamp(8px,1vw,14px)}
+  .chip{display:inline-block;font-family:var(--mono);font-size:clamp(13px,1.35vw,20px);font-weight:700;line-height:1.2;padding:.5em 1.05em;border-radius:999px;background:var(--chip-bg);color:var(--chip-fg)}
+  .chip.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+  .tag{font-family:var(--mono);font-size:.42em;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:.25em .7em;border-radius:999px;box-shadow:inset 0 0 0 1.5px currentColor;vertical-align:middle;margin-left:.6em;white-space:nowrap}
+
+  /* decorative shapes */
+  .deco{position:absolute;z-index:0;pointer-events:none;width:calc(var(--sz)*var(--k)*1vmin);height:calc(var(--sz)*var(--k)*1vmin)}
+  .tr{right:calc(var(--x)*var(--k)*1vmin);top:calc(var(--y)*var(--k)*1vmin)}
+  .br{right:calc(var(--x)*var(--k)*1vmin);bottom:calc(var(--y)*var(--k)*1vmin)}
+  .bl{left:calc(var(--x)*var(--k)*1vmin);bottom:calc(var(--y)*var(--k)*1vmin)}
+
+  /* tiles */
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:clamp(10px,1.4vw,22px)}
+  .tiles.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+  @media (max-width:600px){.tiles,.tiles.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .tile{background:var(--tile-bg);color:var(--tile-fg);border-radius:clamp(18px,2vw,28px);padding:clamp(16px,2vw,30px) clamp(18px,2.2vw,34px);display:flex;flex-direction:column;gap:6px;min-width:0}
+  .t-num{font-size:clamp(34px,4.6vw,68px);font-weight:800;letter-spacing:-.03em;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .t-num.long{font-size:clamp(24px,3vw,46px);line-height:1.2}
+  .t-lab{font-family:var(--mono);font-size:clamp(11px,1.1vw,16px);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--lime);line-height:1.3}
+
+  /* ranked list */
+  .rank{display:flex;flex-direction:column;gap:clamp(8px,1.6vh,20px);width:100%}
+  .rrw{display:grid;grid-template-columns:clamp(30px,4.2vw,64px) minmax(0,1fr) auto;column-gap:clamp(10px,1.6vw,24px);align-items:baseline}
+  .rn{font-size:clamp(22px,min(3.4vw,5vh),54px);font-weight:400;line-height:1}
+  .rname{font-size:clamp(22px,min(3.6vw,5.2vh),56px);font-weight:800;letter-spacing:-.025em;line-height:1.08;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rval{font-family:var(--mono);font-size:clamp(13px,1.4vw,20px);font-weight:700;white-space:nowrap}
+  .rbar{grid-column:2/4;height:clamp(6px,.9vh,10px);border-radius:0 6px 6px 0;background:var(--track);margin-top:6px;overflow:hidden}
+  .rbar u{display:block;height:100%;background:var(--ctx);border-radius:0 6px 6px 0;transform-origin:left center}
+  .rrw:first-child .rbar u{background:var(--hi)}
+
+  /* column charts (zero baseline at the bottom) */
+  .colchart{width:100%}
+  .cols{display:flex;align-items:flex-end;gap:clamp(3px,.7vw,10px);height:clamp(110px,27vh,310px);border-bottom:2px solid currentColor}
+  .cols>div{flex:1;position:relative;height:100%;display:flex;align-items:flex-end}
+  .cols>div>i{display:block;width:100%;background:var(--ctx);border-radius:clamp(3px,.5vw,8px) clamp(3px,.5vw,8px) 0 0;transform-origin:bottom center;min-height:0}
+  .cols>div.hi>i{background:var(--hi)}
+  .cols b{position:absolute;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:clamp(11px,1.2vw,18px);font-weight:800;white-space:nowrap}
+  .xl{display:flex;gap:clamp(3px,.7vw,10px);margin-top:8px}
+  .xl span{flex:1;text-align:center;font-family:var(--mono);font-size:clamp(10px,1vw,15px);white-space:nowrap;overflow:visible}
+
+  /* heatmap */
+  .heatwrap{width:100%;max-width:1200px}
+  .months{position:relative;height:1.6em;font-family:var(--mono);font-size:clamp(9px,.95vw,14px)}
+  .months span{position:absolute;top:0}
+  .heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:clamp(1px,.28vw,4px)}
+  .heat i{aspect-ratio:1;border-radius:clamp(1px,.25vw,3px);background:#2B2638}
+  .legend{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:clamp(11px,1vw,14px);margin-top:12px}
+  .legend i{width:14px;height:14px;border-radius:3px;display:inline-block}
+
+  /* active-days strip */
+  .strip{display:flex;gap:1px;height:clamp(60px,14vh,150px);width:100%}
+  .strip i{flex:1;background:rgba(21,18,28,.1);border-radius:1px;transform-origin:bottom}
+  .strip i.on{background:var(--hi)}
+
+  /* streak chain */
+  .chain{display:flex;flex-wrap:wrap;gap:clamp(5px,.8vw,12px)}
+  .sq{width:clamp(28px,3.6vw,58px);aspect-ratio:1;border-radius:22%;background:var(--ink);color:var(--cream);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:clamp(10px,1.1vw,16px);font-weight:700}
+
+  /* split bar */
+  .split{display:flex;gap:4px;width:100%}
+  .seg{height:clamp(48px,8vh,84px);border-radius:14px;display:flex;align-items:center;padding:0 clamp(10px,1.4vw,20px);min-width:0;overflow:hidden}
+  .seg span{font-family:var(--mono);font-size:clamp(12px,1.3vw,18px);font-weight:700;white-space:nowrap}
+
+  /* open source rows */
+  .pr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px clamp(12px,1.6vw,24px);align-items:center;padding:clamp(10px,1.6vh,18px) 0;border-top:2px solid var(--track)}
+  .pr .rname{font-size:clamp(20px,2.8vw,40px)}
+  .pr .ptitle{grid-column:2;font-family:var(--mono);font-size:clamp(12px,1.2vw,17px);opacity:.9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  /* sticker */
+  .sticker{width:clamp(220px,34vmin,440px);aspect-ratio:1;border-radius:50%;background:var(--lime);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;flex:none}
+  .sticker b{font-size:clamp(64px,12vmin,150px);font-weight:800;line-height:1;letter-spacing:-.04em}
+  .sticker span{font-family:var(--mono);font-size:clamp(14px,2.2vmin,24px);font-weight:700;margin-top:6px}
+  .two{display:flex;gap:clamp(20px,4vw,64px);align-items:center;flex-wrap:wrap}
+  .two>.fl{flex:1;min-width:min(100%,280px)}
+
+  /* personality sliders */
+  .sliders{display:flex;flex-direction:column;gap:clamp(14px,2.6vh,28px);width:100%;max-width:1100px}
+  .sl{display:grid;grid-template-columns:minmax(96px,200px) minmax(0,1fr) minmax(80px,150px);column-gap:clamp(12px,2vw,32px);align-items:center}
+  .sl .l{font-size:clamp(18px,2.2vw,34px);font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+  .sl .r{font-size:clamp(14px,1.5vw,22px);font-weight:600;white-space:nowrap;opacity:.9}
+  .trk{position:relative;height:clamp(12px,1.6vh,20px);border-radius:999px;background:var(--track)}
+  .trk u{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--ink);transform-origin:left center}
+  .trk em{position:absolute;top:50%;width:clamp(28px,3.4vh,44px);aspect-ratio:1;border-radius:50%;background:var(--cream);border:clamp(4px,.6vh,6px) solid var(--ink);transform:translate(-50%,-50%)}
+  .sl .why{grid-column:2/4;font-family:var(--mono);font-size:clamp(11px,1.05vw,15px);margin-top:6px}
+  @media (max-width:700px){.sl{grid-template-columns:1fr auto;row-gap:8px}.sl .trk{grid-column:1/3;grid-row:2}.sl .why{grid-column:1/3}}
+
+  /* role badges + goals */
+  .badges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.4vw,22px)}
+  @media (max-width:900px){.badges{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .badge{border-radius:clamp(18px,2vw,30px);padding:clamp(16px,2vw,28px);display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden;min-height:clamp(110px,17vh,190px)}
+  .badge svg{width:clamp(34px,4vw,56px);height:clamp(34px,4vw,56px);margin-bottom:auto}
+  .badge h3{font-size:clamp(22px,2.5vw,38px);font-weight:800;line-height:1.04;letter-spacing:-.02em}
+  .badge p{font-family:var(--mono);font-size:clamp(12px,1.15vw,16px);line-height:1.35}
+  .b-lime{background:var(--lime);color:var(--ink)}.b-pink{background:var(--pink);color:var(--ink)}.b-orange{background:var(--orange);color:var(--ink)}
+  .b-violet{background:var(--violet);color:var(--cream)}.b-ink{background:var(--ink);color:var(--cream)}.b-cream{background:var(--cream);color:var(--ink)}
+  .goal{background:var(--ink);color:var(--cream);border-radius:clamp(18px,2vw,28px);padding:clamp(16px,2vw,28px);display:flex;flex-direction:column;gap:8px}
+  .goal b{font-family:var(--mono);font-size:clamp(12px,1.1vw,15px);color:var(--lime);letter-spacing:.1em}
+  .goal span{font-size:clamp(20px,2.2vw,32px);font-weight:800;line-height:1.1;letter-spacing:-.015em}
+  .row-btns{display:flex;gap:12px;flex-wrap:wrap}
+
+  /* nav dots */
+  .nav{position:fixed;right:10px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;z-index:9}
   body.view-card .nav{display:none}
-  .nav a{width:9px;height:9px;border-radius:50%;background:#ffffff40;display:block}
-  .nav a.on{background:var(--b);transform:scale(1.4)}
-  .hint{position:absolute;bottom:22px;color:var(--mute);font-size:13px;animation:bn 1.6s infinite}
-  @keyframes bn{50%{transform:translateY(6px)}}
-  .wide{font-size:clamp(32px,5vw,64px)}
+  .nav a{width:24px;height:24px;display:flex;align-items:center;justify-content:center}
+  .nav a::before{content:"";width:8px;height:8px;border-radius:50%;background:rgba(244,239,230,.55);box-shadow:0 0 0 1.5px rgba(21,18,28,.6);transition:transform .2s}
+  .nav a.on::before{background:var(--cream);transform:scale(1.5)}
+  @media (max-width:700px){.nav{display:none}}
 
-  /* summary card inside the story */
-  .scard{background:linear-gradient(160deg,#1b1740,#0f2a2a);border:1px solid #ffffff22;border-radius:28px;padding:2.2rem;width:min(560px,92vw);text-align:left;box-shadow:0 30px 80px #0008}
-  .scard h2{font-size:28px;margin-bottom:.2rem}
-  .scard .g{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem 1rem;margin-top:1.6rem}
-  .scard .g b{display:block;font-size:34px;letter-spacing:-.02em}
-  .scard .g span{font-size:13px;color:var(--mute)}
+  /* ---------- share card (1080 x 1920, scaled to fit) ---------- */
+  #cardview{height:100vh;height:100svh;display:flex;justify-content:center;align-items:center;overflow:hidden;padding-top:56px;background:var(--ink)}
+  #stage{width:1080px;height:1920px;flex:none;transform-origin:center center}
+  .card{width:1080px;height:1920px;background:var(--pink);color:var(--ink);position:relative;overflow:hidden;font-family:var(--display)}
+  .card .art{position:absolute;left:48px;top:48px;width:984px;height:700px;background:var(--ink);border-radius:44px;overflow:hidden}
+  .card .art svg{position:absolute}
+  .card .kicker{position:absolute;left:56px;top:56px;color:var(--lime);font-family:var(--mono);font-size:30px;font-weight:700;letter-spacing:4px}
+  .card .wr{position:absolute;left:52px;top:150px;color:var(--cream);font-size:190px;font-weight:800;line-height:.9;letter-spacing:-8px}
+  .card .handle{position:absolute;left:56px;top:620px;display:flex;align-items:center;gap:18px;color:var(--cream);font-family:var(--mono);font-size:30px;font-weight:700;white-space:nowrap}
+  .card .av{width:60px;height:60px;border-radius:50%;background:var(--lime);color:var(--ink);display:flex;align-items:center;justify-content:center;font:800 26px var(--display);overflow:hidden;flex:none}
+  .card .av img{width:100%;height:100%;object-fit:cover}
+  .card .cbody{position:absolute;left:48px;top:784px;width:984px}
+  .card .cl{display:flex;gap:40px}
+  .card .cl>div{flex:1;min-width:0}
+  .card .lab{font-family:var(--mono);font-size:28px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:14px}
+  .card .li{font-size:44px;font-weight:800;line-height:1.18;letter-spacing:-1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card .li em{display:inline-block;width:44px;font-style:normal;font-weight:400}
+  .card .stats{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:34px}
+  .card .st{background:var(--ink);color:var(--cream);border-radius:28px;padding:26px 30px;min-width:0}
+  .card .st b{display:block;font-size:68px;font-weight:800;letter-spacing:-3px;line-height:1;white-space:nowrap}
+  .card .st span{display:block;font-family:var(--mono);font-size:26px;font-weight:700;color:var(--lime);margin-top:8px;text-transform:uppercase;letter-spacing:1px}
+  .card .persona{margin-top:30px}
+  .card .persona b{display:block;font-size:76px;font-weight:800;letter-spacing:-3px;line-height:1}
+  .card .cchips{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+  .card .cchips span{font-family:var(--mono);font-size:26px;font-weight:700;background:var(--ink);color:var(--cream);border-radius:999px;padding:10px 22px}
+  .card .cfoot{position:absolute;left:48px;bottom:44px;width:984px;display:flex;justify-content:space-between;font-family:var(--mono);font-size:26px;font-weight:700;letter-spacing:3px}
 
-  /* shareable card */
-  #cardview{height:100vh;padding-top:56px;display:flex;justify-content:center;align-items:center;overflow:hidden}
-  body.bare #bar{display:none}
-  body.bare #cardview{padding-top:0}
-  #stage{width:720px;height:1280px;flex:none;transform-origin:center center}
-  .card{width:720px;height:1280px;background:#0a0a0a;color:#fff;padding:30px;display:flex;flex-direction:column;gap:18px;font-family:"Segoe UI",Inter,system-ui,sans-serif}
-  .card .head{display:flex;gap:26px;align-items:center}
-  .av{width:176px;height:176px;border-radius:34px;background:#c9b8ff;color:#0a0a0a;font:900 64px "Arial Black",Impact,sans-serif;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none}
-  .av img{width:100%;height:100%;object-fit:cover}
-  .card h1{font:900 82px/1 "Arial Black","Segoe UI Black",Impact,sans-serif;letter-spacing:-.03em}
-  .who{display:flex;align-items:center;gap:16px;margin-top:14px;font:500 22px Consolas,"Courier New",monospace;color:#ddd;flex-wrap:wrap}
-  .pill{background:#f4f1ea;color:#0a0a0a;border-radius:99px;padding:6px 18px;font:700 22px Consolas,monospace}
-  .tile{border-radius:34px;padding:26px;color:#0a0a0a;position:relative;overflow:hidden}
-  .lab{font:500 21px Consolas,"Courier New",monospace;letter-spacing:.14em;text-transform:uppercase}
-  .crow{display:flex;gap:18px}
-  .num{font:900 148px/1 "Arial Black","Segoe UI Black",Impact,sans-serif;letter-spacing:-.05em}
-  .lime{background:#d4ff3a}.pink{background:#ff4fb0}.lav{background:#c9b8ff}.org{background:#ff6a1a}.blu{background:#2b3bff;color:#fff}
-  .cbars{display:flex;gap:7px;align-items:flex-end;position:absolute;left:26px;right:26px;bottom:24px;height:60px}
-  .cbars i{flex:1;border-radius:4px;background:#0a0a0a55;min-height:3px}
-  .cbars i.hi{background:#0a0a0a}
-  .dots{display:flex;gap:8px;position:absolute;left:26px;bottom:24px}
-  .dots i{width:30px;height:24px;border-radius:9px;background:#0a0a0a}
-  .big2{font:900 52px/1 "Arial Black","Segoe UI Black",Impact,sans-serif;letter-spacing:-.03em;position:absolute;left:26px;bottom:26px;white-space:nowrap}
-  .langs .t{display:flex;justify-content:space-between;align-items:baseline}
-  .langs .t b{font:900 40px "Arial Black",Impact,sans-serif;letter-spacing:-.02em}
-  .stack{display:flex;height:30px;border-radius:15px;overflow:hidden;margin:14px 0 16px}
-  .leg{display:flex;flex-wrap:wrap;gap:8px 22px;font:500 22px Consolas,monospace;color:#e8e8e8}
-  .leg span::before{content:"";display:inline-block;width:16px;height:16px;border-radius:5px;background:var(--c);margin-right:10px;vertical-align:-1px}
-  .power{border:2px solid #f4f1ea;border-radius:34px;padding:24px 28px;display:flex;justify-content:space-between;align-items:center}
-  .power .lab{color:#e8e8e8}
-  .power b{font:900 40px "Arial Black",Impact,sans-serif;letter-spacing:-.02em}
-  .cheat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;gap:3px;height:96px}
-  .cheat i{border-radius:2px;background:#0f2a14}
-  .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;font:500 22px Consolas,monospace;color:#bbb}
-  .foot b{display:inline-block;width:22px;height:22px;border-radius:6px;background:#f4f1ea;vertical-align:-4px;margin-right:12px}
-
-  /* privacy panel */
-  #panel{position:fixed;top:0;right:0;bottom:0;width:min(520px,100vw);background:#12141f;border-left:1px solid #ffffff22;z-index:40;transform:translateX(105%);transition:transform .25s;overflow:auto;padding:18px 18px 40px;font-size:14px}
-  #panel.open{transform:none}
-  #panel h3{font-size:18px;margin-bottom:4px}
-  #panel h4{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:22px 0 8px}
-  #panel p{color:var(--mute);line-height:1.45;margin-bottom:8px}
-  #panel label.c{display:flex;gap:8px;align-items:center;margin:6px 0}
-  #panel select,#panel input[type=text]{background:#0b0d17;color:var(--ink);border:1px solid #ffffff33;border-radius:8px;padding:6px 8px;font:inherit;font-size:13px;min-width:0}
+  /* ---------- privacy panel ---------- */
+  #panel{position:fixed;top:0;right:0;bottom:0;width:min(540px,100vw);background:var(--ink2);color:var(--cream);border-left:1px solid rgba(244,239,230,.18);z-index:40;transform:translateX(105%);transition:transform .25s;overflow:auto;padding:18px 18px 40px;font-size:14px;visibility:hidden}
+  #panel.open{transform:none;visibility:visible}
+  #panel h2{font-size:22px;font-weight:800;margin-bottom:6px}
+  #panel fieldset{border:0;min-width:0}
+  #panel legend{padding:0}
+  #panel h3{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--lime);margin:22px 0 8px}
+  #panel p{color:#C9C2D6;line-height:1.45;margin-bottom:8px}
+  #panel b{color:var(--cream)}
+  #panel label.c{display:flex;gap:8px;align-items:center;margin:8px 0;min-height:24px}
+  #panel input[type=checkbox]{width:18px;height:18px;accent-color:var(--lime)}
+  #panel select,#panel input[type=text]{background:var(--ink);color:var(--cream);border:1px solid rgba(244,239,230,.3);border-radius:8px;padding:7px 9px;font:inherit;font-size:13px;min-width:0;min-height:32px}
   #panel .btns{display:flex;gap:6px;flex-wrap:wrap}
-  #panel .btn{padding:6px 11px}
-  .rrow{display:grid;grid-template-columns:1fr auto 108px;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #ffffff12}
+  #panel .btn{padding:6px 11px;font-size:12px;min-height:32px}
+  .rrow{display:grid;grid-template-columns:1fr auto 112px;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid rgba(244,239,230,.08)}
   .rrow .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .rrow small{color:var(--mute)}
+  .rrow small{color:#B4ACC4}
   .rrow input[type=text]{grid-column:1/4}
   .orow{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center;padding:6px 0}
-  #closep{position:absolute;top:12px;right:14px}
-  @media print{#bar,.nav,#panel{display:none!important}}
+  #closep{position:absolute;top:14px;right:14px}
+
+  /* ---------- motion (only transform + opacity; off for reduced motion) ---------- */
+  @keyframes rise{from{opacity:0;transform:translateY(32px)}}
+  @keyframes pop{from{opacity:0;transform:scale(.6) rotate(-10deg)}}
+  @keyframes spin{from{opacity:0;transform:rotate(-80deg) scale(.7)}}
+  @keyframes fade{from{opacity:0}}
+  @keyframes gx{from{transform:scaleX(0)}}
+  @keyframes gy{from{transform:scaleY(0)}}
+  @media (prefers-reduced-motion:no-preference){
+    html.anim section:not(.in) .r,html.anim section:not(.in) .p,html.anim section:not(.in) .s,html.anim section:not(.in) .f{opacity:0}
+    html.anim section:not(.in) .gx{transform:scaleX(0)}
+    html.anim section:not(.in) .gy{transform:scaleY(0)}
+    html.anim section.in .r{animation:rise .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*90ms)}
+    html.anim section.in .p{animation:pop .8s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*90ms)}
+    html.anim section.in .s{animation:spin 1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*90ms)}
+    html.anim section.in .f{animation:fade .8s ease-out both;animation-delay:calc(var(--i,0)*90ms)}
+    html.anim section.in .gx{animation:gx .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*60ms)}
+    html.anim section.in .gy{animation:gy .8s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*25ms)}
+    html.story{scroll-behavior:smooth}
+  }
+  @media print{#bar,.nav,#panel{display:none!important}section{break-after:page}}
 </style>
 </head>
 <body class="view-story">
-<div id="bar">
-  <button id="bStory" class="on">Story</button>
-  <button id="bCard">Card</button>
-  <span id="demoTag" class="tag" hidden>demo data, not a real account</span>
+<a class="skip" href="#story">Skip to your story</a>
+<header id="bar">
+  <button class="btn on" id="bStory" aria-pressed="true">Story</button>
+  <button class="btn" id="bCard" aria-pressed="false">Card</button>
   <span class="sp"></span>
-  <button id="bPriv">Privacy &amp; names</button>
-  <button id="bSave" title="Download a copy with your hide/rename choices baked in">Save safe copy</button>
-</div>
-<nav class="nav" id="nav"></nav>
-<div id="story"></div>
-<div id="cardview"><div id="stage"><div class="card" id="card"></div></div></div>
-<aside id="panel"></aside>
+  <button class="btn" id="bPriv" aria-expanded="false" aria-controls="panel">Privacy<span class="lg"> &amp; names</span></button>
+  <button class="btn" id="bSave" title="Download a copy with your hide/rename choices baked in">Save<span class="lg"> safe copy</span></button>
+</header>
+<nav class="nav" id="nav" aria-label="Slides"></nav>
+<main id="story" tabindex="-1"></main>
+<div id="cardview"><div id="stage"><div class="card" id="card" role="img"></div></div></div>
+<aside id="panel" role="dialog" aria-modal="false" aria-labelledby="ptitle"></aside>
 
 <script id="data" type="application/json">/*__DATA__*/null</script>
 <script>
 "use strict";
 const RAW = JSON.parse(document.getElementById('data').textContent);
-if (!RAW) { document.body.innerHTML = '<p style="padding:40px">No data. Run <code>python wrapped.py</code> to generate this page.</p>'; throw new Error('no data'); }
+if (!RAW) { document.body.innerHTML = '<p style="padding:40px;font-family:system-ui;color:#F4EFE6">No data. Run <code>python wrapped.py</code> (or <code>python wrapped.py --demo</code>) to generate this page.</p>'; throw new Error('no data'); }
+for (const k of ['types','scopes','coauthors','commits','prs','repos']) RAW[k] = Array.isArray(RAW[k]) ? RAW[k] : [];
+// a shared safe copy is written by whoever sends it, so treat the data as untrusted
+RAW.year = parseInt(RAW.year, 10) || new Date().getFullYear();
+RAW.login = String(RAW.login || 'you');
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+if (Array.isArray(RAW.calendar)) RAW.calendar = RAW.calendar.filter(d => Array.isArray(d) && ISO_DAY.test(d[0])).map(d => [d[0], Math.max(0, +d[1] || 0)]);
+if (RAW.years && typeof RAW.years === 'object') { const y = {}; for (const [k, v] of Object.entries(RAW.years)) if (/^\d{4}$/.test(k)) y[k] = Math.max(0, +v || 0); RAW.years = y; } else RAW.years = null;
+RAW.reviewed = Math.max(0, +RAW.reviewed || 0);
 const KEY = `pw:${RAW.login}:${RAW.year}` + (RAW.sanitized ? ':safe' : '');
-const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const MFULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
-const DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-const DFULL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-const COL=['#d4ff3a','#ff4fb0','#c9b8ff','#ff6a1a','#2b3bff'];
+const MN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MFULL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const WD = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const WDFULL = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const COL = { ink:'#15121C', ink2:'#221D2E', cream:'#F4EFE6', lime:'#C8F23C', pink:'#FF5FA8', violet:'#5B34F2', orange:'#FF7A30' };
+const HEAT = ['#2B2638','#475125','#6E822C','#9BBA34','#C8F23C'];
+const GIANT = 10000;   // commits above this many changed lines are left out of line totals
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt = n => n.toLocaleString('en');
+const fmt = n => Math.round(n).toLocaleString('en');
 const pct = (a,b) => b ? Math.round(a/b*100) : 0;
-const hr = h => (h%12||12) + (h<12?' AM':' PM');
+const hh = h => String(h).padStart(2,'0') + ':00';
+const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : (many || one + 's')}`;
+const motionOK = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ---------- settings ----------
 const localTz = (()=>{ try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch(e){ return 'UTC'; } })();
-const defaults = () => ({ tz: localTz, showName: true, showAvatar: true, owners: {}, repos: {} });
-let ST = Object.assign(defaults(), RAW.preset || {});
-try { Object.assign(ST, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch(e){}
+const hasCal = Array.isArray(RAW.calendar) && RAW.calendar.length > 0;
+const defaults = () => ({ tz: localTz, showName: true, showAvatar: true, calSource: hasCal ? 'github' : 'commits', showScopes: true, owners: {}, repos: {} });
+const ST_KEYS = ['tz', 'showName', 'showAvatar', 'calSource', 'showScopes', 'owners', 'repos'];
+const pick = o => { const out = {}; if (o && typeof o === 'object') for (const k of ST_KEYS) if (Object.prototype.hasOwnProperty.call(o, k)) out[k] = o[k]; return out; };
+let ST = Object.assign(defaults(), pick(RAW.preset));
+try { Object.assign(ST, pick(JSON.parse(localStorage.getItem(KEY) || '{}'))); } catch(e){}
+for (const k of ['owners', 'repos']) if (!ST[k] || typeof ST[k] !== 'object') ST[k] = {};
+if (!hasCal) ST.calSource = 'commits';
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch(e){} };
 
 const ownerOf = r => r.owner || r.name.split('/')[0];
@@ -158,231 +311,810 @@ const mode = i => (ST.repos[RAW.repos[i].name] || {}).m || 'show';
 
 // "Hidden repo #n": numbered in repo order. In a safe copy, blurred repos are numbered too.
 const isBlurred = i => { const m = mode(i); return m === 'blur' || (m === 'show' && (ST.owners[ownerOf(RAW.repos[i])] || {}).blur); };
+const isClear = i => mode(i) === 'show' && !isBlurred(i);   // name shown as is: safe to show its scopes and PR titles
 function hiddenNo(i, safe) {
   let n = 0;
   for (let k = 0; k <= i; k++) if (mode(k) === 'hide' || (safe && isBlurred(k))) n++;
   return n;
 }
-function repoLabel(i, safe) {
+function repoLabel(i, safe, short) {
   const r = RAW.repos[i], cfg = ST.repos[r.name] || {m:'show'}, o = ownerOf(r);
-  if (r.final) return { text: r.name };               // already sanitized in a safe copy
+  if (r.final) return { text: short ? shortOf(r) : r.name };   // already sanitized in a safe copy
   if (cfg.m === 'hide') return { text: `Hidden repo #${hiddenNo(i, safe)}` };
   if (cfg.m === 'rename') return { text: cfg.t || 'Project' };
-  const text = `${(ST.owners[o] || {}).alias || o}/${shortOf(r)}`;
+  const text = short ? shortOf(r) : `${(ST.owners[o] || {}).alias || o}/${shortOf(r)}`;
   if (isBlurred(i)) return safe ? { text: `Hidden repo #${hiddenNo(i, true)}` } : { text, blur: true };
   return { text };
 }
 function ownerLabel(o) { const c = ST.owners[o] || {}; return { text: c.alias || o, blur: !!c.blur }; }
-const html = l => l.blur ? `<span class="blur">${esc(l.text)}</span>` : esc(l.text);
+// blur is visual only: the name is hidden from screen readers too, and replaced in the safe copy
+const lab = l => l.blur ? `<span class="blur" aria-hidden="true">${esc(l.text)}</span><span class="sr-only">blurred</span>` : esc(l.text);
 
-// ---------- timezone-aware parts ----------
+// ---------- time-zone-aware parts ----------
 const tzCache = {};
 function parts(tz) {
   if (tzCache[tz]) return tzCache[tz];
   let f;
-  try { f = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit' }); }
+  try { f = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' }); }
   catch(e) { return parts('UTC'); }
   const one = iso => {
     const p = {}; for (const x of f.formatToParts(new Date(iso))) p[x.type] = x.value;
-    return { ymd: `${p.year}-${p.month}-${p.day}`, h: +p.hour % 24 };
+    return { ymd: `${p.year}-${p.month}-${p.day}`, h: +p.hour % 24, mi: +p.minute };
   };
-  return tzCache[tz] = { commits: RAW.commits.map(c => one(c[1])), now: one(RAW.generated) };
+  return tzCache[tz] = { commits: RAW.commits.map(c => one(c[1])), prs: RAW.prs.map(p => one(p[1])), now: one(RAW.generated) };
 }
+const utcDay = ymd => { const [y,m,d] = ymd.split('-').map(Number); return Date.UTC(y, m-1, d); };
+const monIdx = ymd => (new Date(utcDay(ymd)).getUTCDay() + 6) % 7;            // 0 = Monday
+const fmtDate = s => { const [,m,d] = s.split('-'); return `${MFULL[m-1]} ${+d}`; };
+const fmtShort = s => { const [,m,d] = s.split('-'); return `${MN[m-1]} ${+d}`; };
+const fmtDur = m => m < 60 ? `${(Math.round(m*10)/10).toLocaleString('en')} min` : m < 1440 ? `${(Math.round(m/6)/10).toLocaleString('en')} h` : `${(Math.round(m/144)/10).toLocaleString('en')} days`;
+const median = a => { if (!a.length) return 0; const s = [...a].sort((x,y)=>x-y), k = s.length >> 1; return s.length % 2 ? s[k] : (s[k-1] + s[k]) / 2; };
+const topN = (o, n) => Object.entries(o).sort((a,b) => b[1]-a[1]).slice(0, n);
 
 // ---------- stats ----------
 function compute() {
-  const P = parts(ST.tz), year = String(RAW.year);
-  const live = RAW.commits.map((c,i) => mode(c[0]) !== 'exclude' && P.commits[i].ymd.startsWith(year));
-  const byDay = {}, months = Array(12).fill(0), wd = Array(7).fill(0), hours = Array(24).fill(0);
-  const repoN = {}, ownerN = {}, langN = {};
-  let total = 0, priv = 0, night = 0, weekend = 0;
-  RAW.commits.forEach((c,i) => {
-    if (!live[i]) return;
-    const r = RAW.repos[c[0]], p = P.commits[i], [y,m,d] = p.ymd.split('-').map(Number);
-    const dow = new Date(Date.UTC(y, m-1, d)).getUTCDay();
-    total++; if (r.private) priv++;
-    byDay[p.ymd] = (byDay[p.ymd]||0) + 1; months[m-1]++; wd[dow]++; hours[p.h]++;
-    if (p.h < 5) night++; if (dow === 0 || dow === 6) weekend++;
-    repoN[c[0]] = (repoN[c[0]]||0) + 1;
-    const o = ownerOf(r); ownerN[o] = (ownerN[o]||0) + 1;
-    if (r.language) langN[r.language] = (langN[r.language]||0) + 1;
+  const P = parts(ST.tz), Y = String(RAW.year);
+  const s = { hours: Array(24).fill(0), repoN: {}, ownerN: {}, typeN: {}, scopeN: {}, oneN: {}, aiN: {}, humans: new Set(),
+    total: 0, priv: 0, night: 0, daylight: 0, merges: 0, conv: 0, ai: 0, claude: 0, co: 0, firstAi: null, latest: null, lines: [] };
+  const byDayC = {}, dayRepo = {}, langW = {}, langWF = {};
+  RAW.commits.forEach((c, k) => {
+    const ri = c[0]; if (mode(ri) === 'exclude') return;
+    const p = P.commits[k]; if (!p.ymd.startsWith(Y)) return;
+    const r = RAW.repos[ri];
+    s.total++; if (r.private) s.priv++;
+    byDayC[p.ymd] = (byDayC[p.ymd] || 0) + 1; s.hours[p.h]++;
+    (dayRepo[p.ymd] = dayRepo[p.ymd] || {})[ri] = (dayRepo[p.ymd][ri] || 0) + 1;
+    if (p.h < 5) { s.night++; const m = p.h*60 + p.mi; if (!s.latest || m > s.latest.m) s.latest = { m, ymd: p.ymd, one: c[7] || '' }; }
+    if (p.h >= 5 && p.h < 22) s.daylight++;
+    s.repoN[ri] = (s.repoN[ri] || 0) + 1;
+    const o = ownerOf(r); s.ownerN[o] = (s.ownerN[o] || 0) + 1;
+    const L = r.langs && Object.keys(r.langs).length ? r.langs : (r.language ? { [r.language]: 1 } : null);
+    if (L) { const tgt = r.fork ? langWF : langW, sum = Object.values(L).reduce((a,b)=>a+b,0) || 1; for (const [n,b] of Object.entries(L)) tgt[n] = (tgt[n] || 0) + b/sum; }
+    const merge = c[4] === 1; if (merge) s.merges++;
+    const t = c[5] ?? -1; if (t >= 0 && RAW.types[t]) { s.conv++; s.typeN[RAW.types[t]] = (s.typeN[RAW.types[t]] || 0) + 1; }
+    const sc = c[6] ?? -1; if (sc >= 0 && RAW.scopes[sc] && ST.showScopes && isClear(ri)) s.scopeN[RAW.scopes[sc]] = (s.scopeN[RAW.scopes[sc]] || 0) + 1;
+    if (c[7]) s.oneN[c[7]] = (s.oneN[c[7]] || 0) + 1;
+    const co = c[8] || []; let ai = false;
+    for (const j of co) { const a = RAW.coauthors[j]; if (!a) continue; if (a.ai) { ai = true; s.aiN[a.name] = (s.aiN[a.name] || 0) + 1; } else s.humans.add(j); }
+    if (co.length) s.co++;
+    if (ai) { s.ai++; if (!s.firstAi || p.ymd < s.firstAi) s.firstAi = p.ymd; }
+    if (co.some(j => RAW.coauthors[j] && RAW.coauthors[j].ai && /^claude/i.test(RAW.coauthors[j].name))) s.claude++;
+    const add = c[2] ?? -1, del = c[3] ?? -1;
+    if (add >= 0 && del >= 0 && !merge) s.lines.push({ t: add + del, add, del, ri, ymd: p.ymd });
   });
-  // calendar
-  const cal = [];
-  const end = P.now.ymd.startsWith(year) ? P.now.ymd : `${year}-12-31`;
-  for (let t = Date.UTC(RAW.year,0,1), e = Date.UTC(+end.slice(0,4), +end.slice(5,7)-1, +end.slice(8,10)); t <= e; t += 864e5) {
-    const k = new Date(t).toISOString().slice(0,10); cal.push([k, byDay[k]||0]);
+  // languages: commits weighted by each repo's byte mix; forks only when nothing else is there
+  const LW = Object.keys(langW).length ? langW : langWF, lwt = Object.values(LW).reduce((a,b)=>a+b,0) || 1;
+  s.langs = topN(LW, 99).map(([name, w]) => ({ name, share: w / lwt }));
+  const touched = new Set();
+  for (const ri of Object.keys(s.repoN)) { const r = RAW.repos[ri]; if (r.fork && Object.keys(langW).length) continue; for (const n of Object.keys(r.langs || (r.language ? {[r.language]:1} : {}))) touched.add(n); }
+  s.langsTouched = touched.size;
+  s.langsWeighty = s.langs.filter(l => l.share >= .01);
+
+  // pull requests
+  s.prTotal = 0; s.prMerged = 0; s.prOpen = 0; s.mergeMins = []; s.prRepo = {}; s.ext = [];
+  RAW.prs.forEach((p, k) => {
+    if (mode(p[0]) === 'exclude' || !P.prs[k].ymd.startsWith(Y)) return;
+    s.prTotal++; s.prRepo[p[0]] = (s.prRepo[p[0]] || 0) + 1;
+    if (p[2]) { s.prMerged++; if (p[3]) { const m = (Date.parse(p[3]) - Date.parse(p[1])) / 6e4; if (m >= 0) s.mergeMins.push(m); } }
+    const state = p[4] || (p[2] ? 'merged' : 'closed'); if (state === 'open') s.prOpen++;
+    const r = RAW.repos[p[0]];
+    if (!r.owner_is_user && !r.private) s.ext.push({ i: p[0], state, title: isClear(p[0]) ? p[5] : null, ymd: P.prs[k].ymd });
+  });
+  s.mergeMed = median(s.mergeMins);
+  s.mergeHour = s.mergeMins.filter(m => m <= 60).length;
+
+  // the calendar: GitHub's own (every repo) or rebuilt from commits + PRs (respects Exclude)
+  s.useGh = ST.calSource === 'github' && hasCal;
+  // a profile without private contributions enabled can return an empty calendar: fall back to commits
+  if (s.useGh && Object.keys(byDayC).length && !RAW.calendar.some(d => d[0].startsWith(Y) && d[1] > 0)) s.useGh = false;
+  let cal;
+  if (s.useGh) cal = RAW.calendar.filter(d => String(d[0]).startsWith(Y)).map(d => [d[0], +d[1] || 0]);
+  else {
+    const per = Object.assign({}, byDayC);
+    RAW.prs.forEach((p, k) => { if (mode(p[0]) !== 'exclude' && P.prs[k].ymd.startsWith(Y)) per[P.prs[k].ymd] = (per[P.prs[k].ymd] || 0) + 1; });
+    const end = P.now.ymd.startsWith(Y) ? P.now.ymd : `${Y}-12-31`;
+    cal = [];
+    for (let t = Date.UTC(RAW.year, 0, 1), e = utcDay(end); t <= e; t += 864e5) { const d = new Date(t).toISOString().slice(0,10); cal.push([d, per[d] || 0]); }
   }
-  let cur = 0, best = 0, bs = null, be = null, st = null;
-  for (const [k,n] of cal) { if (n) { if (!cur) st = k; cur++; if (cur > best) { best = cur; bs = st; be = k; } } else cur = 0; }
-  const bestDay = Object.entries(byDay).sort((a,b) => b[1]-a[1])[0] || ['',0];
-  const top = (o,n=1) => Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,n);
-  const argmax = a => a.indexOf(Math.max(...a));
-  // PRs
-  let prTotal = 0, prMerged = 0; const prRepo = {};
-  RAW.prs.forEach(p => { if (mode(p[0]) === 'exclude' || !p[1].startsWith(year)) return; prTotal++; if (p[2]) prMerged++; prRepo[p[0]] = (prRepo[p[0]]||0)+1; });
-  const lt = Object.values(langN).reduce((a,b)=>a+b,0);
-  const langs = top(langN,5).map(([name,n]) => ({ name, pct: Math.round(n/lt*100) })).filter(l => l.pct > 0);
-  return { total, priv, night, weekend, months, wd, hours, cal, activeDays: Object.keys(byDay).length,
-    streak: best, streakStart: bs, streakEnd: be, bestDay, bestMonth: argmax(months), peakHour: argmax(hours), topDow: argmax(wd),
-    repos: top(repoN, 99).map(([i,n]) => ({ i:+i, n })), owners: top(ownerN, 99).map(([o,n]) => ({ o, n })),
-    repoCount: Object.keys(repoN).length, langs, prTotal, prMerged, prRepos: top(prRepo, 4).map(([i,n]) => ({ i:+i, n })),
-    reviewed: RAW.reviewed || 0 };
+  s.cal = cal;
+  s.calTotal = cal.reduce((a,d) => a + d[1], 0);
+  s.elapsed = cal.length;
+  s.active = cal.filter(d => d[1] > 0).length;
+  s.monthsC = Array(12).fill(0); s.wdC = Array(7).fill(0);
+  for (const [d, n] of cal) { s.monthsC[+d.slice(5,7) - 1] += n; s.wdC[monIdx(d)] += n; }
+  let cur = 0, st = null; s.streak = 0;
+  for (const [d, n] of cal) { if (n) { if (!cur) st = d; cur++; if (cur > s.streak) { s.streak = cur; s.streakFrom = st; s.streakTo = d; } } else cur = 0; }
+  const act = cal.map((d, i) => d[1] > 0 ? i : -1).filter(i => i >= 0);
+  s.gap = 0;
+  for (let k = 1; k < act.length; k++) { const g = act[k] - act[k-1] - 1; if (g > s.gap) { s.gap = g; s.gapFrom = cal[act[k-1] + 1][0]; s.gapTo = cal[act[k] - 1][0]; } }
+  s.firstDay = act.length ? cal[act[0]][0] : null;
+  s.busy = cal.reduce((b, d) => d[1] > b[1] ? d : b, ['', 0]);
+  s.busyCommits = byDayC[s.busy[0]] || 0;
+  s.busyRepos = topN(dayRepo[s.busy[0]] || {}, 2).map(([i, n]) => ({ i: +i, n }));
+  s.repos = topN(s.repoN, 99).map(([i, n]) => ({ i: +i, n }));
+  s.owners = topN(s.ownerN, 99).map(([o, n]) => ({ o, n }));
+  s.repoCount = s.repos.length;
+  s.peakHour = s.hours.indexOf(Math.max(...s.hours));
+  s.bestMonth = s.monthsC.indexOf(Math.max(...s.monthsC));
+  s.topWd = s.wdC.indexOf(Math.max(...s.wdC));
+  const wk = s.wdC.slice(0, 5); s.lowWd = wk.indexOf(Math.min(...wk));
+  s.weekend = s.wdC[5] + s.wdC[6];
+  s.years = s.useGh && RAW.years ? RAW.years : null;
+  // new repos (counts only; the page never stores their names)
+  s.newRepos = Array.isArray(RAW.newRepos) ? RAW.newRepos.filter(r => String(r[0]).startsWith(Y)) : null;
+  if (s.newRepos) { s.nrMonths = Array(12).fill(0); s.newRepos.forEach(r => s.nrMonths[+String(r[0]).slice(5,7) - 1]++); s.nrForks = s.newRepos.filter(r => r[1]).length; s.nrBest = s.nrMonths.indexOf(Math.max(...s.nrMonths)); }
+  // lines
+  const norm = s.lines.filter(l => l.t <= GIANT);
+  s.add = norm.reduce((a,l) => a + l.add, 0); s.del = norm.reduce((a,l) => a + l.del, 0);
+  s.medLines = median(norm.map(l => l.t)); s.giants = s.lines.length - norm.length;
+  s.biggest = s.lines.reduce((b, l) => !b || l.t > b.t ? l : b, null);
+  // shares used by personality and roles
+  s.oneTotal = Object.values(s.oneN).reduce((a,b)=>a+b,0);
+  s.oneTop = topN(s.oneN, 1)[0] || null;
+  s.aiTop = topN(s.aiN, 6);
+  s.byClaude = s.ai > 0 && s.claude / s.ai >= .5;   // say "Claude" only when it did most of the pairing
+  s.aiLead = s.byClaude ? s.claude : s.ai;
+  const feat = s.typeN.feat || 0, fix = s.typeN.fix || 0;
+  s.builder = feat + fix >= 5 ? feat / (feat + fix) : .5;
+  s.aiShare = s.total ? s.ai / s.total : 0;
+  s.dayShare = s.total ? s.daylight / s.total : 0;
+  s.bursty = s.calTotal ? [...s.monthsC].sort((a,b)=>b-a).slice(0,3).reduce((a,b)=>a+b,0) / s.calTotal : 0;
+  s.monthsIn = cal.length ? +cal[cal.length - 1][0].slice(5, 7) : 0;
+  s.burstyOn = s.monthsIn >= 6 && s.bursty >= .5;   // three months out of three always look "bursty"; wait for half a year
+  s.extMerged = s.ext.filter(e => e.state === 'merged').length;
+  s.persona = persona(s);
+  s.roles = roles(s);
+  return s;
 }
 
-// ---------- rendering ----------
-const fmtDate = s => { const [,m,d] = s.split('-'); return `${MN[m-1]} ${+d}`; };
-const slideHtml = [];
-function S(g1,g2,inner){ slideHtml.push(`<section style="--g1:${g1};--g2:${g2}">${inner}</section>`); }
-const rowHtml = (i, name, n, max, extra='') => `<div class="row"><i>${i}</i><span class="name">${name}${extra}</span><em>${fmt(n)}</em><div class="bar"><u style="width:${pct(n,max)}%"></u></div></div>`;
-const displayName = () => ST.showName ? (RAW.name || RAW.login) : '@' + RAW.login;
-const levelOf = n => n >= 1500 ? 'Legend Mode' : n >= 800 ? 'Sage Mode' : n >= 400 ? 'Code Wizard' : n >= 150 ? 'Builder Mode' : n >= 40 ? 'Warming Up' : 'Just Starting';
+function persona(s) {
+  const noun = s.builder >= .55 ? 'Architect' : s.builder <= .45 ? 'Fixer' : 'Tinkerer';
+  const adj = s.total && s.night / s.total >= .25 ? 'Midnight' : s.burstyOn ? 'Sprint' : 'Steady';
+  const bits = [
+    s.builder >= .55 ? 'You build more than you fix' : s.builder <= .45 ? 'You fix more than you build' : 'You build and fix in equal measure',
+    s.aiShare >= .25 ? 'you pair with AI' : 'you mostly code solo',
+    s.dayShare >= .8 ? 'it mostly happens in daylight' : 'a lot of it happens after dark',
+    s.burstyOn ? 'it comes in bursts' : 'it comes at a steady pace'];
+  return { name: `The ${adj} ${noun}`, line: `${bits[0]}, and ${bits[1]}. ${bits[2][0].toUpperCase() + bits[2].slice(1)} and ${bits[3]}.`,
+    sliders: [
+      ['Builder', 'Fixer', s.builder, `feat ${fmt(s.typeN.feat || 0)} vs fix ${fmt(s.typeN.fix || 0)}`],
+      ['AI-paired', 'Solo', s.aiShare, `${fmt(s.ai)} of ${fmt(s.total)} commits co-authored with AI`],
+      ['Daylight', 'Night owl', s.dayShare, 'commits between 05:00 and 22:00'],
+      ['Bursty', 'Steady', s.bursty, 'of the year’s contributions in your 3 biggest months']] };
+}
+
+function roles(s) {
+  const out = [], add = (name, why, ok) => { if (ok) out.push({ name, why }); };
+  const topLang = s.langs[0];
+  add('Polyglot', `${s.langsTouched} languages in your repos`, s.langsTouched >= 8);
+  add('Specialist', topLang ? `${Math.round(topLang.share*100)}% ${topLang.name}` : '', !(s.langsTouched >= 8) && topLang && topLang.share >= .7);
+  add('Repo Factory', s.newRepos ? `${s.newRepos.length} new repos, ${s.nrMonths[s.nrBest]} in ${MFULL[s.nrBest]}` : '', s.newRepos && s.newRepos.length >= 15);
+  add('Merge Machine', `${fmt(s.prMerged)} PRs merged, median ${fmtDur(s.mergeMed)}`, s.prMerged >= 40);
+  add('AI Duet', `${pct(s.aiLead, s.total)}% of commits with ${s.byClaude ? 'Claude' : 'AI'}`, s.aiShare >= .25);
+  add('Daylight Shipper', `peak hour ${hh(s.peakHour)}`, s.total >= 20 && s.dayShare >= .85);
+  add('Night Owl', `${fmt(s.night)} commits between midnight and 05:00`, s.total >= 20 && s.night / s.total >= .2);
+  add('Burst Mode', `${fmt(s.busy[1])} contributions on ${fmtShort(s.busy[0] || `${RAW.year}-01-01`)}`, s.busy[1] >= 40 || (s.burstyOn && s.bursty >= .55));
+  add('Open-Source Contributor', `${plural(s.extMerged, 'PR')} merged into other people’s public repos`, s.extMerged >= 1);
+  add('Single-Letter Legend', s.oneTop ? `“${s.oneTop[0]}” × ${fmt(s.oneTop[1])}` : '', s.oneTotal >= 10);
+  add('Streak Keeper', `${s.streak} days in a row`, s.streak >= 14);
+  add('Weekend Warrior', `${pct(s.weekend, s.calTotal)}% of contributions on weekends`, s.calTotal >= 50 && s.weekend / s.calTotal >= .33);
+  add('Convention Keeper', `${pct(s.conv, s.total)}% conventional commits`, s.total >= 50 && s.conv / s.total >= .6);
+  add('Code Critic', `${fmt(RAW.reviewed || 0)} PRs reviewed`, (RAW.reviewed || 0) >= 20);
+  add('Big Bang', s.biggest ? `one commit with ${fmt(s.biggest.t)} lines` : '', s.biggest && s.biggest.t >= 100000);
+  if (!out.length) add('Shipper', `${plural(s.total, 'commit')} shipped`, true);
+  return out.slice(0, 8);
+}
+
+// ---------- rendering helpers ----------
+const STAR = (n, depth) => { const pts = []; for (let k = 0; k < 2*n; k++) { const r = k % 2 ? 50*depth : 50, a = Math.PI*k/n; pts.push(`${(50 + r*Math.cos(a)).toFixed(1)} ${(50 + r*Math.sin(a)).toFixed(1)}`); } return 'M' + pts.join(' L') + ' Z'; };
+function deco(kind, corner, x, y, sz, color, i = 0, extra = {}) {
+  const inner = kind === 'circle' ? `<circle cx="50" cy="50" r="50" fill="${color}"/>`
+    : kind === 'ring' ? `<circle cx="50" cy="50" r="${50 - (extra.sw || 12)/2}" fill="none" stroke="${color}" stroke-width="${extra.sw || 12}"/>`
+    : kind === 'star' ? `<path d="${STAR(extra.n || 12, extra.depth || .78)}" fill="${color}"/>`
+    : `<path d="${Array.from({length: 121}, (_, k) => `${k ? 'L' : 'M'}${(6 + k/120*88).toFixed(1)} ${(50 + 14*Math.sin(k/120*(extra.waves || 5)*2*Math.PI)).toFixed(1)}`).join(' ')}" fill="none" stroke="${color}" stroke-width="${extra.sw || 5}" stroke-linecap="round"/>`;
+  const cls = kind === 'star' ? 's' : kind === 'squiggle' ? 'f' : 'p';
+  return `<svg class="deco ${corner} ${cls}" style="--x:${x};--y:${y};--sz:${sz};--i:${i}" viewBox="0 0 100 100" aria-hidden="true" focusable="false">${inner}</svg>`;
+}
+const num = (n, cls = 'mega', suf = '') => `<p class="${cls}"><span class="sr-only">${fmt(n)}${suf}</span><span aria-hidden="true" data-n="${Math.round(n)}" data-suf="${esc(suf)}">${fmt(n)}${suf}</span></p>`;
+const r = (i) => `style="--i:${i}"`;
+function columns(vals, labels, hiIdx, desc, opts = {}) {
+  const mx = Math.max(...vals, 1);
+  const bars = vals.map((v, i) => {
+    const h = v / mx * 100, isHi = i === hiIdx, show = isHi || (opts.labelAll && v > 0);
+    return `<div class="${isHi ? 'hi' : ''}" title="${esc(labels[i])}: ${fmt(v)}"><i class="gy" style="height:${h.toFixed(2)}%;--i:${i}"></i>${show ? `<b style="bottom:calc(${h.toFixed(2)}% + 6px)">${fmt(v)}</b>` : ''}</div>`;
+  }).join('');
+  const xl = labels.map((l, i) => `<span>${opts.every && i % opts.every ? '' : esc(opts.short ? opts.short(l, i) : l)}</span>`).join('');
+  const table = `<div class="sr-only"><table><caption>${esc(desc)}</caption><tr><th>${esc(opts.unit || 'Bucket')}</th><th>Count</th></tr>${vals.map((v, i) => `<tr><td>${esc(labels[i])}</td><td>${v}</td></tr>`).join('')}</table></div>`;
+  return `<div class="colchart" role="img" aria-label="${esc(desc)}"><div class="cols" aria-hidden="true">${bars}</div><div class="xl" aria-hidden="true">${xl}</div></div>${table}`;
+}
+function rankList(rows, fmtVal) {
+  const mx = Math.max(...rows.map(x => x.v), 1);
+  return `<div class="rank">${rows.map((x, k) => `<div class="rrw r" ${r(k + 3)}><span class="rn">${k + 1}</span><span class="rname">${x.html}${x.tag || ''}</span><span class="rval">${fmtVal(x.v)}</span><div class="rbar" aria-hidden="true"><u class="gx" style="width:${(x.v/mx*100).toFixed(1)}%;--i:${k}"></u></div></div>`).join('')}</div>`;
+}
+function heatLevels(cal) {
+  const nz = cal.map(d => d[1]).filter(n => n > 0).sort((a,b) => a-b);
+  const q = k => nz.length ? nz[Math.min(nz.length - 1, Math.floor(nz.length * k))] : 1;
+  return [1, q(.25), q(.5), q(.75)];
+}
+const heatLv = (n, T) => n <= 0 ? 0 : n >= T[3] ? 4 : n >= T[2] ? 3 : n >= T[1] ? 2 : 1;
+
+// ---------- story ----------
+const SLIDES = [];
+function S(id, bg, label, html) { SLIDES.push({ id, bg, label, html }); }
+const seen = new Set();
 
 function renderStory(s) {
-  slideHtml.length = 0;
-  const maxM = Math.max(...s.months,1), maxH = Math.max(...s.hours,1), maxW = Math.max(...s.wd,1);
-  S('#7c5cff','#00e5a8', `<div class="k">@${esc(RAW.login)}</div><h1>Your ${RAW.year}<br>in code</h1><p class="s">Including the <b>private</b> and <b>org</b> repos your public graph hides.</p><div class="hint">scroll ↓</div>`);
-  if (!s.total) { S('#ff5c93','#7c5cff', `<h1>No commits found</h1><p class="s">Try another year, or check that your commits use an email linked to your GitHub account.</p>`); return finish(); }
-  const privLine = s.priv ? (pct(s.priv,s.total) >= 50 ? `<b>${pct(s.priv,s.total)}%</b> of them (${fmt(s.priv)}) were in private repos, so most of this never shows on your public profile.` : `${fmt(s.priv)} of them were in private repos.`) : 'All of them were in public repos.';
-  S('#00e5a8','#7c5cff', `<div class="k">You made</div><div class="big">${fmt(s.total)}</div><p class="s">commits in ${RAW.year}. ${privLine}</p>`);
-  const owners = s.owners.slice(0,6);
-  S('#ff5c93','#7c5cff', `<div class="k">You touched</div><div class="big" style="--x:#ff9bbd">${s.repoCount}</div><p class="s">repositories across <b>${s.owners.length}</b> ${s.owners.length===1?'account':'accounts and orgs'}.</p>
-    <div class="list">${owners.map((o,i) => { const l = ownerLabel(o.o); return rowHtml(i+1, html(l), o.n, owners[0].n, o.o.toLowerCase()===RAW.login.toLowerCase() ? '<span class="tag">personal</span>' : ''); }).join('')}</div>`);
-  const tr = s.repos.slice(0,6);
-  S('#ffb84d','#ff5c93', `<div class="k">Top repos</div><h1 class="wide">Where you lived</h1>
-    <div class="list">${tr.map((r,i) => rowHtml(i+1, html(repoLabel(r.i)), r.n, tr[0].n, RAW.repos[r.i].private ? '<span class="tag">private</span>' : '')).join('')}</div>
-    <p class="tiny">${pct(tr[0].n, s.total)}% of all your commits went to your top repo.</p>`);
-  S('#7c5cff','#ff5c93', `<div class="k">Your biggest month</div><div class="big" style="--x:#ffd08a">${MFULL[s.bestMonth]}</div><p class="s"><b>${fmt(s.months[s.bestMonth])}</b> commits, ${pct(s.months[s.bestMonth],s.total)}% of your year.</p>
-    <div class="bars">${s.months.map((v,i) => `<div class="${i===s.bestMonth?'hi':''}" style="height:${Math.max(v/maxM*100,1.5)}%"><span>${MN[i][0]}</span></div>`).join('')}</div>`);
-  S('#00e5a8','#ffb84d', `<div class="k">Your wildest day</div><div class="big" style="--x:#7dffd9">${s.bestDay[1]}</div><p class="s">commits on <b>${fmtDate(s.bestDay[0])}</b>.${s.streak>1?` And a <b>${s.streak}-day streak</b> from ${fmtDate(s.streakStart)} to ${fmtDate(s.streakEnd)}.`:''}</p><p class="tiny">${s.activeDays} active days in total.</p>`);
-  const owl = s.peakHour < 5 || s.peakHour >= 22 ? 'night owl' : s.peakHour < 12 ? 'morning coder' : 'afternoon builder';
-  S('#3b2bff','#ff5c93', `<div class="k">You're a</div><h1>${owl}</h1><p class="s">Your peak hour is <b>${hr(s.peakHour)}</b>. <b>${fmt(s.night)}</b> commits landed between midnight and 5 AM.</p>
-    <div class="bars">${s.hours.map((v,i) => `<div class="${i===s.peakHour?'hi':''}" style="height:${Math.max(v/maxH*100,1.5)}%"><span>${i%3===0?i:''}</span></div>`).join('')}</div><p class="tiny" style="margin-top:2.6rem">Times in ${esc(ST.tz)}.</p>`);
-  S('#ffb84d','#00e5a8', `<div class="k">Favorite day</div><h1>${DFULL[s.topDow]}s</h1><p class="s"><b>${fmt(s.weekend)}</b> commits (${pct(s.weekend,s.total)}%) were on weekends.</p>
-    <div class="bars">${s.wd.map((v,i) => `<div class="${i===s.topDow?'hi':''}" style="height:${Math.max(v/maxW*100,1.5)}%"><span>${DN[i]}</span></div>`).join('')}</div><p class="tiny" style="margin-top:2.6rem"></p>`);
-  if (s.prTotal) S('#ff5c93','#00e5a8', `<div class="k">Pull requests</div><div class="big" style="--x:#ff9bbd">${s.prTotal}</div><p class="s">opened, <b>${s.prMerged}</b> merged (${pct(s.prMerged,s.prTotal)}%).${s.reviewed?` Plus <b>${s.reviewed}</b> PRs you reviewed.`:''}</p>
-    <div class="list">${s.prRepos.map((r,i) => `<div class="row"><i>${i+1}</i><span class="name">${html(repoLabel(r.i))}</span><em>${r.n}</em></div>`).join('')}</div>`);
-  S('#7c5cff','#ffb84d', `<div class="k">Your year at a glance</div><h1 class="wide">Every day, shaded</h1><div class="heat" id="heat">${heatCells(s.cal, 'd')}</div><p class="tiny">Brighter means more commits. Blank stretches are real.</p>`);
-  S('#00e5a8','#7c5cff', `<div class="scard"><div class="k" style="margin:0">GitHub Wrapped ${RAW.year}</div><h2>${esc(displayName())}</h2><span style="color:var(--mute)">@${esc(RAW.login)}</span>
-    <div class="g"><div><b>${fmt(s.total)}</b><span>commits</span></div><div><b>${s.prTotal}</b><span>pull requests</span></div>
-    <div><b>${s.repoCount}</b><span>repos</span></div><div><b>${s.streak} days</b><span>longest streak</span></div>
-    <div><b>${pct(s.priv,s.total)}%</b><span>in private repos</span></div><div><b>${hr(s.peakHour)}</b><span>peak hour</span></div></div></div>`);
-  finish();
-  function finish() { $('#story').innerHTML = slideHtml.join(''); buildNav(); }
-}
-function heatCells(cal, kind) {
-  const off = (new Date(cal[0][0] + 'T00:00:00Z').getUTCDay() + 6) % 7, mx = Math.max(...cal.map(c => c[1]), 1);
-  const tag = kind === 'd' ? 'div' : 'i';
-  return `<${tag} style="visibility:hidden"></${tag}>`.repeat(off) + cal.map(([d,n]) => {
-    if (!n) return `<${tag}></${tag}>`;
-    const a = .3 + .7*Math.sqrt(n/mx);
-    return `<${tag} title="${d}: ${n}" style="background:${kind==='d' ? `rgba(0,229,168,${a.toFixed(2)})` : `rgba(57,230,90,${a.toFixed(2)})`}"></${tag}>`;
-  }).join('');
-}
+  SLIDES.length = 0;
+  const Y = RAW.year, tzNote = `times in ${esc(ST.tz)}`;
+  const calName = s.useGh ? 'contributions' : 'commits and PRs';
+  const calSrc = s.useGh ? 'GitHub contribution calendar (every repo, private included)' : 'commits and pull requests in this page (Exclude applies)';
+  const end = s.cal.length ? s.cal[s.cal.length - 1][0] : `${Y}-12-31`;
 
+  // 1 cover
+  S('cover', 'ink', 'Cover', `
+    ${deco('circle', 'tr', -12, -10, 60, COL.lime, 0)}${deco('star', 'br', 22, 8, 26, COL.pink, 2)}${deco('ring', 'br', -4, -6, 26, COL.violet, 3, {sw: 13})}
+    <div class="c">
+      <p class="eye r" ${r(0)}>@${esc(RAW.login)} · ${Y}</p>
+      <div class="grow"></div>
+      <h1 id="h-cover" class="mega r" ${r(1)}>Your ${Y}<br>Wrapped</h1>
+      <p class="lead r mt2" ${r(2)}>A year in code, private repos included.</p>
+      <div class="row-btns mt3 r" ${r(3)}><a class="btn big solid" href="#s-${s.total || s.calTotal ? 'total' : 'empty'}">Start</a><button class="btn big" data-act="card">Skip to my card</button></div>
+      <p class="foot">Built on your machine from the GitHub API · Jan 1 – ${fmtShort(end)}, ${Y} · ${tzNote}</p>
+    </div>`);
+
+  if (!s.total && !s.calTotal) {
+    S('empty', 'pink', 'No data', `<div class="c"><p class="eye r" ${r(0)}>Hmm</p><div class="grow"></div>
+      <h2 id="h-empty" class="title r" ${r(1)}>No commits found for ${Y}.</h2>
+      <p class="lead r mt2" ${r(2)}>Try another year, check that your commits use an email linked to your GitHub account, or open Privacy &amp; names to see whether every repo is excluded.</p><div class="grow"></div></div>`);
+    return finish();
+  }
+
+  // 2 breakout: last year vs this year (GitHub calendar only)
+  const prevN = s.years ? +s.years[String(Y - 1)] || 0 : 0;
+  if (prevN > 0) {
+    const ratio = s.calTotal / prevN, wPrev = Math.max(.6, prevN / Math.max(prevN, s.calTotal) * 100), wNow = Math.max(.6, s.calTotal / Math.max(prevN, s.calTotal) * 100);
+    const partial = s.elapsed < 360;   // the year is not over yet
+    const cmp = ratio >= 2.5 ? `about ${fmt(ratio)} times more` : ratio >= 1.1 ? `${Math.round((ratio - 1) * 100)}% more` : ratio <= .9 ? `${Math.round((1 - ratio) * 100)}% fewer` : 'about the same';
+    const verdict = ratio >= 3 ? 'This was the year you stopped dabbling.' : ratio >= 1.2 ? 'You turned it up this year.' : partial && ratio < 1 ? 'And the year isn’t over yet.' : ratio <= .8 ? 'A quieter year. That counts too.' : 'Steady as she goes.';
+    S('breakout', 'violet', 'Year over year', `
+      ${deco('star', 'br', 6, 10, 24, COL.lime, 3, {n: 10, depth: .7})}
+      <div class="c">
+        <p class="eye r" ${r(0)}>Let’s start with the obvious</p>
+        <h2 id="h-breakout" class="title wide r mt2" ${r(1)}>In ${Y - 1} you made ${fmt(prevN)} contributions. In ${Y} you ${partial ? 'have made' : 'made'} ${fmt(s.calTotal)}${partial ? ' so far' : ''}, ${cmp}.</h2>
+        <div class="mt3" role="img" aria-label="${Y - 1}: ${fmt(prevN)} contributions; ${Y}: ${fmt(s.calTotal)} contributions, on one scale from zero">
+          ${[[Y - 1, prevN, wPrev, 'var(--cream)'], [Y, s.calTotal, wNow, 'var(--lime)']].map(([y, n, w, c], k) => `
+          <div style="display:grid;grid-template-columns:clamp(54px,7vw,110px) 1fr;align-items:center;gap:14px;margin-top:${k ? '14px' : '0'}">
+            <span class="eye" style="color:${c}">${y}</span>
+            <div style="display:flex;align-items:center;gap:14px;min-width:0"><i class="gx" style="display:block;height:clamp(36px,7vh,72px);width:calc(${w.toFixed(2)}% - 120px);min-width:4px;background:${c};border-radius:0 10px 10px 0;--i:${k + 2}"></i><span class="lead" style="color:${c};font-weight:800">${fmt(n)}</span></div>
+          </div>`).join('')}
+        </div>
+        <div class="grow"></div>
+        <p class="lead r" ${r(4)}>${verdict}</p>
+        <p class="foot">Both bars share one scale that starts at zero · GitHub contribution calendar</p>
+      </div>`);
+  }
+
+  // 3 total
+  const tiles = [[s.total, 'commits'], [s.prTotal, 'pull requests'], [s.newRepos ? s.newRepos.length : s.repoCount, s.newRepos ? 'new repos' : 'repos touched'], [RAW.reviewed || 0, 'PRs reviewed']];
+  S('total', 'lime', 'Total', `
+    ${deco('circle', 'tr', 8, 10, 30, COL.pink, 1)}${deco('ring', 'tr', -3, 30, 17, COL.ink, 2, {sw: 10})}
+    <div class="c">
+      <h2 id="h-total" class="eye r" ${r(0)}>Total ${calName} · ${Y}</h2>
+      ${num(s.calTotal, 'mega mt2')}
+      <p class="lead r mt1" ${r(1)}>${s.useGh ? 'Every green square on your calendar, added up.' : 'Every commit and pull request this page can see, added up.'}</p>
+      <div class="grow"></div>
+      <div class="tiles">${tiles.map(([n, l], k) => `<div class="tile r" ${r(k + 2)}><p class="t-num">${fmt(n)}</p><p class="t-lab">${l}</p></div>`).join('')}</div>
+      <p class="foot">${s.useGh ? 'Contributions: GitHub’s own count, private repos included' : 'Commits and PRs found by the GitHub search API'} · ${pct(s.priv, s.total)}% of your commits were in private repos</p>
+    </div>`);
+
+  // 4 active days
+  if (s.active) {
+    S('days', 'cream', 'Active days', `
+      ${deco('star', 'tr', 6, 8, 20, COL.orange, 1, {n: 14, depth: .72})}
+      <div class="c">
+        <p class="eye r" ${r(0)}>Showing up</p>
+        <h2 id="h-days" class="title r mt2" ${r(1)}>You showed up on ${fmt(s.active)} of ${fmt(s.elapsed)} days.</h2>
+        <p class="lead r mt2" ${r(2)}>That’s ${pct(s.active, s.elapsed)}% of the year so far. On the days you showed up you averaged about ${fmt(s.calTotal / s.active)} ${calName}.${s.firstDay ? ` The first one landed on ${fmtDate(s.firstDay)}.` : ''}</p>
+        <div class="grow"></div>
+        <div class="strip" role="img" aria-label="${s.active} active days out of ${s.elapsed}, one line per day">${s.cal.map((d, k) => `<i class="gy${d[1] ? ' on' : ''}" style="--i:${Math.floor(k / 12)}" title="${esc(d[0])}: ${+d[1]}"></i>`).join('')}</div>
+        <div class="xl" aria-hidden="true">${MN.map(m => `<span>${m}</span>`).join('')}</div>
+        <p class="foot">One line per day, Jan 1 to ${fmtShort(end)} · a coloured line means at least one contribution · ${calSrc}</p>
+      </div>`);
+  }
+
+  // 5 calendar heatmap
+  const off = s.cal.length ? monIdx(s.cal[0][0]) : 0, weeks = Math.ceil((s.cal.length + off) / 7), T = heatLevels(s.cal);
+  const monthPos = MN.map((m, k) => { const i = s.cal.findIndex(d => +d[0].slice(5,7) === k + 1); return i < 0 ? null : `<span style="left:${(Math.floor((i + off) / 7) / weeks * 100).toFixed(2)}%">${m}</span>`; }).filter(Boolean).join('');
+  S('calendar', 'ink', 'Calendar', `
+    ${deco('ring', 'tr', -6, -8, 30, COL.pink, 1, {sw: 10})}
+    <div class="c">
+      <p class="eye r" ${r(0)}>Your year, one square per day</p>
+      <h2 id="h-calendar" class="title wide r mt2" ${r(1)}>${MFULL[s.bestMonth]} was your biggest month, with ${fmt(s.monthsC[s.bestMonth])} ${calName}.</h2>
+      ${s.gap >= 7 ? `<p class="lead r mt2" ${r(2)}>Then came ${s.gap} quiet days, from ${fmtDate(s.gapFrom)} to ${fmtDate(s.gapTo)}.</p>` : ''}
+      <div class="grow"></div>
+      <div class="heatwrap f" ${r(3)}>
+        <div class="months" aria-hidden="true">${monthPos}</div>
+        <div class="heat" role="img" aria-label="Calendar heatmap: ${fmt(s.active)} active days, busiest ${s.busy[0] ? fmtDate(s.busy[0]) : 'none'} with ${fmt(s.busy[1])}" style="grid-template-columns:repeat(${weeks},1fr)">${'<i style="visibility:hidden"></i>'.repeat(off)}${s.cal.map(([d, n]) => `<i title="${esc(d)}: ${+n}" style="background:${HEAT[heatLv(n, T)]}"></i>`).join('')}</div>
+        <div class="legend" aria-hidden="true">Less ${HEAT.map(c => `<i style="background:${c}"></i>`).join('')} More</div>
+      </div>
+      <p class="foot">${calSrc} · shades split your active days into quarters</p>
+    </div>`);
+
+  // 6 streak
+  if (s.streak >= 2) {
+    const shown = Math.min(s.streak, 31);
+    S('streak', 'pink', 'Streak', `
+      ${deco('circle', 'tr', 8, 8, 22, COL.lime, 1)}${deco('squiggle', 'tr', 4, 34, 26, COL.ink, 2, {waves: 4, sw: 5})}
+      <div class="c">
+        <h2 id="h-streak" class="eye r" ${r(0)}>Longest streak</h2>
+        ${num(s.streak, 'mega mt2', ' days')}
+        <p class="lead r mt2" ${r(1)}>${fmtDate(s.streakFrom)} to ${fmtDate(s.streakTo)}: ${s.streak} days in a row with at least one contribution.</p>
+        <div class="grow"></div>
+        <div class="chain" aria-hidden="true">${Array.from({length: shown}, (_, k) => `<span class="sq p" style="--i:${k}">${k + 1}</span>`).join('')}${s.streak > shown ? `<span class="sq p" style="--i:${shown};width:auto;padding:0 12px">+${s.streak - shown}</span>` : ''}</div>
+        <p class="foot">${calSrc}${s.gap ? ` · longest break: ${s.gap} days` : ''}</p>
+      </div>`);
+  }
+
+  // 7 busiest day
+  if (s.busy[1] > 0) {
+    const reps = s.busyRepos.map(x => `${fmt(x.n)} to ${lab(repoLabel(x.i, false, true))}`);
+    S('busiest', 'orange', 'Busiest day', `
+      ${deco('star', 'tr', 4, 6, 30, COL.ink, 1, {n: 16, depth: .8})}${deco('circle', 'br', 10, 8, 14, COL.cream, 2)}
+      <div class="c">
+        <p class="eye r" ${r(0)}>Your busiest day</p>
+        <h2 id="h-busiest" class="huge r mt2" ${r(1)}>${fmtDate(s.busy[0])}</h2>
+        <div class="grow"></div>
+        ${num(s.busy[1], 'mega')}
+        <p class="lead r mt1" ${r(2)}>${calName} in one day${s.busyCommits ? `, including ${plural(s.busyCommits, 'commit')}${reps.length ? `: ${reps.join(' and ')}` : ''}` : ''}.</p>
+        <p class="foot">${calSrc} · ${tzNote}</p>
+      </div>`);
+  }
+
+  // 8 clock
+  if (s.total) {
+    const night = s.night / s.total, title = s.dayShare >= .8 ? 'You code in daylight.' : night >= .25 ? 'You’re a night owl.' : s.peakHour < 12 ? 'You’re a morning coder.' : s.peakHour < 18 ? 'You’re an afternoon builder.' : 'You’re an evening shipper.';
+    const late = s.latest ? ` The latest one was at ${String(Math.floor(s.latest.m / 60)).padStart(2, '0')}:${String(s.latest.m % 60).padStart(2, '0')} on ${fmtDate(s.latest.ymd)}${s.latest.one ? `, and its message was “${esc(s.latest.one)}”` : ''}.` : '';
+    S('clock', 'ink', 'Hours', `
+      ${deco('circle', 'tr', -5, -7, 20, COL.orange, 1)}
+      <div class="c">
+        <p class="eye r" ${r(0)}>Your clock</p>
+        <h2 id="h-clock" class="title r mt2" ${r(1)}>${title}</h2>
+        <p class="lead r mt2" ${r(2)}>Your peak hour is ${hh(s.peakHour)}, with ${plural(s.hours[s.peakHour], 'commit')}. ${pct(s.daylight, s.total)}% of your commits land between 05:00 and 22:00.${late}</p>
+        <div class="grow"></div>
+        ${columns(s.hours, s.hours.map((_, h) => hh(h)), s.peakHour, `Commits by hour of day, ${ST.tz}. Peak ${hh(s.peakHour)} with ${s.hours[s.peakHour]}.`, { every: 3, short: (l) => l.slice(0, 2), unit: 'Hour' })}
+        <p class="foot">Commits by hour of day · ${tzNote} · bars start at zero</p>
+      </div>`);
+  }
+
+  // 9 week
+  S('week', 'lime', 'Weekdays', `
+    ${deco('ring', 'tr', -4, -5, 18, COL.violet, 1, {sw: 14})}
+    <div class="c">
+      <p class="eye r" ${r(0)}>Your week</p>
+      <h2 id="h-week" class="title r mt2" ${r(1)}>${WDFULL[s.topWd]}s belong to you, with ${fmt(s.wdC[s.topWd])} ${calName}.</h2>
+      <p class="lead r mt2" ${r(2)}>${WDFULL[s.lowWd]} gets ${fmt(s.wdC[s.lowWd])}. Weekends took ${pct(s.weekend, s.calTotal)}% of the year${s.weekend / Math.max(1, s.calTotal) >= .2 ? ', so they’re not completely off limits' : ''}.</p>
+      <div class="grow"></div>
+      ${columns(s.wdC, WDFULL, s.topWd, `${calName} by day of week. ${WDFULL[s.topWd]} leads with ${s.wdC[s.topWd]}.`, { labelAll: true, short: (l) => l.slice(0, 3), unit: 'Day' })}
+      <p class="foot">${calSrc} · bars start at zero</p>
+    </div>`);
+
+  // 10 months
+  S('months', 'violet', 'Months', `
+    ${deco('star', 'tr', 5, 6, 18, COL.pink, 1, {n: 12})}
+    <div class="c">
+      <p class="eye r" ${r(0)}>Your biggest month</p>
+      <h2 id="h-months" class="huge r mt2" ${r(1)}>${MFULL[s.bestMonth]}</h2>
+      <p class="lead r mt2" ${r(2)}>${fmt(s.monthsC[s.bestMonth])} ${calName}, ${pct(s.monthsC[s.bestMonth], s.calTotal)}% of your year.</p>
+      <div class="grow"></div>
+      ${columns(s.monthsC, MFULL, s.bestMonth, `${calName} by month. ${MFULL[s.bestMonth]} leads with ${s.monthsC[s.bestMonth]}.`, { short: (l) => l.slice(0, 3), unit: 'Month' })}
+      <p class="foot">${calSrc} · bars start at zero</p>
+    </div>`);
+
+  // 11 languages
+  if (s.langs.length) {
+    const top = s.langs.slice(0, 5);
+    S('languages', 'cream', 'Languages', `
+      ${deco('circle', 'tr', 6, 8, 16, COL.lime, 1)}${deco('squiggle', 'tr', 18, 20, 22, COL.pink, 2, {sw: 6})}
+      <div class="c">
+        <p class="eye r" ${r(0)}>Your top languages</p>
+        <h2 id="h-languages" class="title r mt2" ${r(1)}>${esc(top[0].name)} led the way.</h2>
+        <div class="grow"></div>
+        ${rankList(top.map(l => ({ html: esc(l.name), v: l.share })), v => `${Math.max(1, Math.round(v * 100))}%`)}
+        <p class="foot">Share of your commits, each weighted by its repo’s language mix (GitHub Linguist bytes) · forks left out</p>
+      </div>`);
+    // 12 stack variety
+    const role = s.langsTouched >= 8 ? 'The Polyglot' : top[0].share >= .7 ? 'The Specialist' : 'The Generalist';
+    S('variety', 'pink', 'Stack variety', `
+      ${deco('star', 'tr', 6, 6, 26, COL.violet, 1, {n: 10, depth: .66})}
+      <div class="c">
+        <h2 id="h-variety" class="eye r" ${r(0)}>Stack variety</h2>
+        ${num(s.langsTouched, 'mega mt2')}
+        <p class="lead r mt1" ${r(1)}>languages showed up in the repos you touched. ${s.langsWeighty.length > 1 ? `${s.langsWeighty.length} of them carry real commit weight.` : ''}</p>
+        <div class="mt2 r" ${r(2)}><span class="chip">Role · ${role}</span></div>
+        <div class="grow"></div>
+        <div class="chips">${s.langsWeighty.slice(0, 14).map((l, k) => `<span class="chip ghost p" style="--i:${k + 3}">${esc(l.name)}</span>`).join('')}</div>
+        <p class="foot">Languages GitHub detects in each repo you committed to · “real weight” means at least 1% of your weighted commits</p>
+      </div>`);
+  }
+
+  // 13 top repos
+  if (s.repos.length) {
+    const tr = s.repos.slice(0, 5);
+    const first = repoLabel(tr[0].i, false, true);
+    S('repos', 'ink', 'Top repos', `
+      ${deco('ring', 'tr', -6, -6, 24, COL.lime, 1, {sw: 12})}
+      <div class="c">
+        <p class="eye r" ${r(0)}>Your top repos</p>
+        <h2 id="h-repos" class="title wide r mt2" ${r(1)}>${lab(first)} ran away with it: ${pct(tr[0].n, s.total)}% of your commits.</h2>
+        <div class="grow"></div>
+        ${rankList(tr.map(x => ({ html: lab(repoLabel(x.i, false, true)), v: x.n, tag: RAW.repos[x.i].private ? '<span class="tag">private</span>' : '' })), v => plural(v, 'commit'))}
+        <p class="foot">Commits you authored, by repo · names follow your Privacy &amp; names choices</p>
+      </div>`);
+  }
+
+  // 14 accounts and orgs
+  if (s.owners.length > 1) {
+    const ow = s.owners.slice(0, 5);
+    S('accounts', 'orange', 'Accounts', `
+      ${deco('circle', 'tr', 6, 6, 18, COL.violet, 1)}
+      <div class="c">
+        <p class="eye r" ${r(0)}>Beyond your profile</p>
+        <h2 id="h-accounts" class="title wide r mt2" ${r(1)}>You committed to ${plural(s.repoCount, 'repo')} across ${plural(s.owners.length, 'account')} and orgs.</h2>
+        <div class="grow"></div>
+        ${rankList(ow.map(o => ({ html: lab(ownerLabel(o.o)), v: o.n, tag: o.o.toLowerCase() === RAW.login.toLowerCase() ? '<span class="tag">you</span>' : '' })), v => plural(v, 'commit'))}
+        <p class="foot">Commits by repo owner · rename or blur an org under Privacy &amp; names</p>
+      </div>`);
+  }
+
+  // 15 repo factory
+  if (s.newRepos && s.newRepos.length) {
+    S('factory', 'lime', 'New repos', `
+      ${deco('star', 'tr', 6, 6, 18, COL.orange, 1, {n: 8, depth: .62})}
+      <div class="c">
+        <h2 id="h-factory" class="eye r" ${r(0)}>New repos</h2>
+        ${num(s.newRepos.length, 'huge mt2')}
+        <p class="lead r mt1" ${r(1)}>new repos this year${s.nrForks ? ` (${s.nrForks} of them forks)` : ''}. ${MFULL[s.nrBest]} alone brought ${s.nrMonths[s.nrBest]}.</p>
+        ${s.newRepos.length >= 15 ? `<div class="mt2 r" ${r(2)}><span class="chip">Role · Repo Factory</span></div>` : ''}
+        <div class="grow"></div>
+        ${columns(s.nrMonths, MFULL, s.nrBest, `New repos by month. ${MFULL[s.nrBest]} leads with ${s.nrMonths[s.nrBest]}.`, { labelAll: true, short: (l) => l.slice(0, 3), unit: 'Month' })}
+        <p class="foot">Repos owned by your account, created in ${Y} · bars start at zero</p>
+      </div>`);
+  }
+
+  // 16 pull requests
+  if (s.prTotal) {
+    S('prs', 'violet', 'Pull requests', `
+      ${deco('ring', 'tr', -5, -6, 26, COL.orange, 1, {sw: 12})}${deco('circle', 'br', 8, 10, 10, COL.lime, 2)}
+      <div class="c">
+        <p class="eye r" ${r(0)}>Pull requests</p>
+        <h2 id="h-prs" class="title wide r mt2" ${r(1)}>You opened ${plural(s.prTotal, 'pull request')} and merged ${fmt(s.prMerged)} of them.</h2>
+        ${s.mergeMins.length ? `<p class="lead r mt2" ${r(2)}>The median pull request went from open to merged in ${fmtDur(s.mergeMed)}, and ${pct(s.mergeHour, s.mergeMins.length)}% were merged within the hour.</p>` : ''}
+        <div class="grow"></div>
+        <div class="tiles">${[[s.prTotal, 'opened'], [s.prMerged, 'merged'], [s.prOpen, 'still open'], [RAW.reviewed || 0, 'reviewed for others']].map(([n, l], k) => `<div class="tile r" ${r(k + 3)}><p class="t-num">${fmt(n)}</p><p class="t-lab">${l}</p></div>`).join('')}</div>
+        ${s.prMerged >= 40 ? `<div class="mt2 r" ${r(7)}><span class="chip">Role · Merge Machine</span></div>` : ''}
+        <p class="foot">Pull requests you authored in ${Y}, any repo · time to merge = merged minus opened</p>
+      </div>`);
+  }
+
+  // 17 open source
+  if (s.ext.length) {
+    const rows = s.ext.slice().sort((a, b) => (b.state === 'merged') - (a.state === 'merged') || (a.ymd < b.ymd ? -1 : 1)).slice(0, 4);
+    S('opensource', 'ink', 'Open source', `
+      ${deco('star', 'tr', 5, 6, 22, COL.lime, 1, {n: 12})}
+      <div class="c">
+        <p class="eye r" ${r(0)}>Out in the open</p>
+        <h2 id="h-opensource" class="title wide r mt2" ${r(1)}>${s.extMerged ? `You got ${plural(s.extMerged, 'pull request')} merged into other people’s public repos.` : `You opened ${plural(s.ext.length, 'pull request')} on other people’s public repos.`}</h2>
+        <div class="grow"></div>
+        <div>${rows.map((e, k) => `<div class="pr r" ${r(k + 2)}><span class="chip" style="${e.state === 'merged' ? '' : 'background:transparent;color:var(--cream);box-shadow:inset 0 0 0 2px var(--cream)'}">${esc(e.state)}</span><span class="rname">${lab(repoLabel(e.i, false))}</span>${e.title ? `<span class="ptitle">${esc(e.title)}</span>` : ''}</div>`).join('')}</div>
+        <p class="foot">Public repos owned by someone else · titles show only for repos set to Show</p>
+      </div>`);
+  }
+
+  // 18 pair programming
+  if (s.co) {
+    const aiRows = s.aiTop.slice(0, 5);
+    S('pair', 'lime', 'Co-authors', `
+      ${deco('circle', 'tr', -6, -9, 24, COL.violet, 1)}${deco('circle', 'tr', 15, -3, 8, COL.pink, 2)}
+      <div class="c">
+        <p class="eye r" ${r(0)}>Your co-authors</p>
+        ${s.ai ? `<h2 id="h-pair" class="title wide r mt2" ${r(1)}>Your top collaborator was not human.</h2>
+        <p class="lead r mt2" ${r(2)}>${s.byClaude ? 'Claude' : 'AI assistants'} co-authored ${fmt(s.aiLead)} of your ${plural(s.total, 'commit')}: ${pct(s.aiLead, s.total)}%. Your first AI-paired commit was on ${fmtDate(s.firstAi)}.</p>`
+        : `<h2 id="h-pair" class="title wide r mt2" ${r(1)}>You shared ${plural(s.co, 'commit')} with co-authors.</h2>`}
+        <div class="grow"></div>
+        ${aiRows.length ? rankList(aiRows.map(([n, v]) => ({ html: esc(n), v })), v => plural(v, 'commit')) : ''}
+        <p class="foot">From Co-authored-by lines in commit messages${s.humans.size ? ` · plus ${plural(s.humans.size, 'human co-author')}, not named here` : ''}</p>
+      </div>`);
+  }
+
+  // 19 commit messages
+  if (s.total >= 5) {
+    const types = topN(s.typeN, 4), scopes = topN(s.scopeN, 3);
+    S('messages', 'cream', 'Commit messages', `
+      ${deco('squiggle', 'tr', 4, 6, 30, COL.violet, 1, {sw: 6, waves: 4})}
+      <div class="c">
+        <p class="eye r" ${r(0)}>How you talk to git</p>
+        <h2 id="h-messages" class="title wide r mt2" ${r(1)}>${pct(s.conv, s.total)}% of your commits follow the type(scope) format.</h2>
+        ${types.length ? `<p class="lead r mt2" ${r(2)}>You wrote ${types.slice(0, 3).map(([t, n]) => `${esc(t)} ${fmt(n)} times`).join(', ')}.${scopes.length ? ` ${esc(scopes[0][0])} topped your scopes with ${fmt(scopes[0][1])}${scopes.length > 1 ? `, then ${scopes.slice(1).map(([sc, n]) => `${esc(sc)} (${fmt(n)})`).join(' and ')}` : ''}.` : ''}</p>` : `<p class="lead r mt2" ${r(2)}>Conventional commits look like “feat(auth): add login”. Maybe a 2027 thing?</p>`}
+        <div class="grow"></div>
+        ${types.length ? rankList(types.map(([t, n]) => ({ html: esc(t), v: n })), v => plural(v, 'commit')) : ''}
+        <p class="foot">Conventional-commit types from each commit’s first line · scopes only from repos set to Show</p>
+      </div>`);
+  }
+
+  // 20 confession
+  if (s.oneTotal >= 3 && s.oneTop) {
+    S('confession', 'pink', 'Confession', `
+      ${deco('star', 'tr', 4, 5, 24, COL.orange, 1, {n: 14, depth: .74})}
+      <div class="c">
+        <p class="eye r" ${r(0)}>One confession</p>
+        <div class="grow"></div>
+        <div class="two">
+          <div class="sticker p" ${r(1)}><b>“${esc(s.oneTop[0])}”</b><span>× ${fmt(s.oneTop[1])}</span></div>
+          <div class="fl"><h2 id="h-confession" class="title r" ${r(2)}>You committed the message “${esc(s.oneTop[0])}” ${plural(s.oneTop[1], 'time')}.</h2>
+          <p class="lead r mt2" ${r(3)}>${plural(s.oneTotal, 'commit')} had a one-character message. We won’t tell.</p></div>
+        </div>
+        <div class="grow"></div>
+        <p class="foot">Commits whose first line is a single character</p>
+      </div>`);
+  }
+
+  // 21 lines of code
+  if (s.lines.length) {
+    const tot = s.add + s.del || 1, big = s.biggest;
+    S('lines', 'violet', 'Lines of code', `
+      ${deco('ring', 'tr', -5, -6, 22, COL.lime, 1, {sw: 14})}
+      <div class="c">
+        <p class="eye r" ${r(0)}>Lines of code</p>
+        <h2 id="h-lines" class="title wide r mt2" ${r(1)}>You added ${fmt(s.add)} lines and deleted ${fmt(s.del)}.</h2>
+        <p class="lead r mt2" ${r(2)}>Your median commit touched ${plural(s.medLines, 'line')}.${big && big.t > GIANT ? ` The biggest single commit, in ${lab(repoLabel(big.ri, false, true))}, changed ${fmt(big.t)} lines. We did not count that one.` : ''}</p>
+        <div class="grow"></div>
+        <div class="split" role="img" aria-label="${fmt(s.add)} lines added, ${fmt(s.del)} deleted">
+          <div class="seg gx" style="width:${(s.add / tot * 100).toFixed(2)}%;background:var(--lime);color:var(--ink);--i:3"><span>+${fmt(s.add)}</span></div>
+          <div class="seg gx" style="width:${(s.del / tot * 100).toFixed(2)}%;background:var(--cream);color:var(--ink);--i:4"><span>−${fmt(s.del)}</span></div>
+        </div>
+        <p class="foot">Non-merge commits with up to ${fmt(GIANT)} changed lines${s.giants ? ` · ${plural(s.giants, 'bigger commit')} left out (usually first commits or vendored code)` : ''}</p>
+      </div>`);
+  }
+
+  // 22 personality
+  if (s.total >= 5) {
+    const P = s.persona;
+    S('personality', 'orange', 'Personality', `
+      ${deco('star', 'tr', 4, 5, 20, COL.ink, 1, {n: 12, depth: .7})}
+      <div class="c">
+        <p class="eye r" ${r(0)}>Your coding personality</p>
+        <h2 id="h-personality" class="huge r mt2" ${r(1)}>${P.name}</h2>
+        <div class="grow"></div>
+        <div class="sliders">${P.sliders.map(([L, R, v, why], k) => `
+          <div class="sl r" ${r(k + 2)}>
+            <span class="l">${L} ${Math.round(v * 100)}%</span>
+            <span class="trk" role="img" aria-label="${L} ${Math.round(v * 100)}%, ${R} ${100 - Math.round(v * 100)}%"><u class="gx" style="width:${(v * 100).toFixed(1)}%;--i:${k + 2}"></u><em style="left:${(v * 100).toFixed(1)}%"></em></span>
+            <span class="r">${R}</span>
+            <span class="why">${esc(why)}</span>
+          </div>`).join('')}</div>
+        <p class="lead r mt3" ${r(6)}>${P.line}</p>
+      </div>`);
+  }
+
+  // 23 roles
+  const BG = ['lime', 'pink', 'orange', 'violet', 'ink', 'pink', 'lime', 'orange'], SH = ['circle', 'star', 'ring', 'star', 'circle', 'ring', 'star', 'circle'];
+  S('roles', 'cream', 'Roles', `
+    <div class="c">
+      <p class="eye r" ${r(0)}>Roles you earned</p>
+      <h2 id="h-roles" class="title wide r mt2" ${r(1)}>${s.roles.length === 1 ? 'Your role' : `${['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'][s.roles.length]} roles`} for ${Y}</h2>
+      <div class="grow"></div>
+      <div class="badges">${s.roles.map((x, k) => { const bg = BG[k % BG.length], fg = bg === 'violet' || bg === 'ink' ? COL.lime : COL.ink;
+        const icon = SH[k] === 'circle' ? `<circle cx="50" cy="50" r="46" fill="${fg}"/>` : SH[k] === 'ring' ? `<circle cx="50" cy="50" r="40" fill="none" stroke="${fg}" stroke-width="16"/>` : `<path d="${STAR(10, .62)}" fill="${fg}"/>`;
+        return `<div class="badge b-${bg} p" style="--i:${k + 2}"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">${icon}</svg><h3>${esc(x.name)}</h3><p>${esc(x.why)}</p></div>`; }).join('')}</div>
+      <p class="foot">Each role is tied to one number from earlier in your story</p>
+    </div>`);
+
+  // 24 all time
+  const yrs = s.years ? Object.keys(s.years).map(Number).sort((a, b) => a - b) : [];
+  if (yrs.length >= 2) {
+    const vals = yrs.map(y => +s.years[y] || 0), all = vals.reduce((a, b) => a + b, 0), hi = vals.indexOf(Math.max(...vals));
+    S('alltime', 'violet', 'All time', `
+      ${deco('circle', 'tr', 6, 6, 16, COL.pink, 1)}
+      <div class="c">
+        <p class="eye r" ${r(0)}>The long view</p>
+        <h2 id="h-alltime" class="title wide r mt2" ${r(1)}>Since ${yrs[0]} you have made ${fmt(all)} contributions.</h2>
+        <div class="grow"></div>
+        ${columns(vals, yrs.map(String), hi, `Contributions per year, ${yrs[0]} to ${yrs[yrs.length - 1]}`, { labelAll: true, unit: 'Year' })}
+        <p class="foot">GitHub contribution calendar, per year · bars start at zero</p>
+      </div>`);
+  }
+
+  // 25 goals
+  const goals = [];
+  if (s.streak >= 2) goals.push(`Beat the ${s.streak}-day streak`);
+  const openExt = s.ext.find(e => e.state === 'open');
+  if (openExt) { const l = repoLabel(openExt.i, false, true); goals.push(l.blur ? 'Get that open pull request merged' : `Get the ${esc(l.text)} pull request merged`); }
+  else if (s.prOpen) goals.push(`Land your ${plural(s.prOpen, 'open PR')}`);
+  if (s.calTotal) goals.push(`Give ${WDFULL[s.lowWd]} some love`);
+  if (s.oneTop && s.oneTop[1] >= 5) goals.push(`Retire the commit message “${esc(s.oneTop[0])}”`);
+  else if (s.total >= 20 && s.conv / s.total < .5) goals.push('Try conventional commits');
+  if (goals.length < 4) goals.push(`Top ${fmt(s.calTotal)} ${calName}`);
+  S('goals', 'pink', 'Next year', `
+    ${deco('star', 'tr', 5, 6, 20, COL.lime, 1, {n: 12})}
+    <div class="c">
+      <p class="eye r" ${r(0)}>For ${Y + 1}</p>
+      <h2 id="h-goals" class="title r mt2" ${r(1)}>A few things to aim at next year.</h2>
+      <div class="grow"></div>
+      <div class="badges">${goals.slice(0, 4).map((g, k) => `<div class="goal r" style="--i:${k + 2}"><b>GOAL ${k + 1}</b><span>${g}</span></div>`).join('')}</div>
+    </div>`);
+
+  // 26 wrap
+  const sumTiles = [[fmt(s.calTotal), calName], [fmt(s.total), 'commits'], [fmt(s.prMerged), 'PRs merged'], [`${s.streak} days`, 'longest streak'], [s.langs[0] ? esc(s.langs[0].name) : '—', 'top language'], [hh(s.peakHour), 'peak hour']];
+  S('wrap', 'ink', 'That’s a wrap', `
+    ${deco('circle', 'tr', -10, -10, 40, COL.pink, 0)}${deco('star', 'br', -3, -4, 16, COL.lime, 1)}
+    <div class="c">
+      <p class="eye r" ${r(0)}>@${esc(RAW.login)} · ${Y}</p>
+      <h2 id="h-wrap" class="huge r mt2" ${r(1)}>That’s a wrap.</h2>
+      <p class="lead r mt2" style="max-width:none" ${r(2)}>${esc(displayName())}, you are <b style="color:var(--lime)">${s.persona.name}</b>.</p>
+      <div class="grow"></div>
+      <div class="tiles three">${sumTiles.map(([n, l], k) => `<div class="tile r" ${r(k + 3)}><p class="t-num${String(n).length > 8 ? ' long' : ''}">${n}</p><p class="t-lab">${l}</p></div>`).join('')}</div>
+      <div class="row-btns mt3 r" ${r(9)}><button class="btn big solid" data-act="card">See your card</button><button class="btn big" data-act="privacy">Privacy &amp; names</button><button class="btn big" data-act="save">Save safe copy</button></div>
+      <p class="foot">Use Privacy &amp; names to blur, rename or hide any repo before you share a screenshot or the safe copy</p>
+    </div>`);
+  finish();
+
+  function finish() {
+    $('#story').innerHTML = SLIDES.map(x => `<section id="s-${x.id}" class="bg-${x.bg}${seen.has(x.id) ? ' in' : ''}"${seen.has(x.id) ? ' data-counted="1"' : ''} aria-labelledby="h-${x.id}" aria-roledescription="slide" data-label="${esc(x.label)}">${x.html}</section>`).join('');
+    buildNav();
+  }
+}
+const displayName = () => ST.showName ? (RAW.name || RAW.login) : '@' + RAW.login;
+
+// ---------- count-up + reveal ----------
+function countUp(sec) {
+  if (!motionOK || sec.dataset.counted) return;
+  sec.dataset.counted = '1';
+  sec.querySelectorAll('[data-n]').forEach(el => {
+    const to = +el.dataset.n, suf = el.dataset.suf || '', t0 = performance.now(), D = 1300;
+    const step = t => { const k = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(to * e) + suf; if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+}
+let revealIO, navIO;
+function buildNav() {
+  const secs = [...document.querySelectorAll('#story section')], nav = $('#nav');
+  nav.innerHTML = secs.map((x, i) => `<a href="#${x.id}" data-i="${i}" aria-label="${esc(x.dataset.label)}"></a>`).join('');
+  nav.onclick = e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); secs[+a.dataset.i].scrollIntoView(); };
+  if (revealIO) revealIO.disconnect(); if (navIO) navIO.disconnect();
+  revealIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); seen.add(e.target.id.slice(2)); countUp(e.target); } }), { threshold: .2 });
+  navIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const i = secs.indexOf(e.target); [...nav.children].forEach((a, j) => { a.classList.toggle('on', i === j); if (i === j) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current'); }); } }), { rootMargin: '-50% 0px -50% 0px' });
+  secs.forEach(x => { revealIO.observe(x); navIO.observe(x); });
+}
+addEventListener('keydown', e => {
+  if (e.key === 'Escape' && $('#panel').classList.contains('open')) { closePanel(); return; }
+  if (!document.body.classList.contains('view-story') || e.target.matches('input,select,textarea,button,a') && !['ArrowDown','ArrowUp','PageDown','PageUp'].includes(e.key)) return;
+  if (e.target.matches('input,select,textarea')) return;
+  const secs = [...document.querySelectorAll('#story section')];
+  const cur = secs.findIndex(x => { const b = x.getBoundingClientRect(); return b.top <= innerHeight / 2 && b.bottom > innerHeight / 2; });
+  // a slide taller than the screen (zoom, small phones): let the keys scroll through it before jumping
+  const box = cur >= 0 ? secs[cur].getBoundingClientRect() : null;
+  if (box && ['ArrowDown', 'PageDown', ' '].includes(e.key) && box.bottom > innerHeight + 4) return;
+  if (box && ['ArrowUp', 'PageUp'].includes(e.key) && box.top < -4) return;
+  if (['ArrowDown','PageDown','ArrowRight'].includes(e.key) || (e.key === ' ' && !e.target.matches('button,a'))) { e.preventDefault(); secs[Math.min(cur + 1, secs.length - 1)].scrollIntoView(); }
+  if (['ArrowUp','PageUp','ArrowLeft'].includes(e.key)) { e.preventDefault(); secs[Math.max(cur - 1, 0)].scrollIntoView(); }
+});
+
+// ---------- share card ----------
 function renderCard(s) {
-  const maxM = Math.max(...s.months,1), langs = s.langs;
-  const initials = (RAW.name || RAW.login).split(/\s+/).map(w => w[0]).join('').slice(0,2).toUpperCase();
-  const avatar = ST.showAvatar && !RAW.demo
-    ? `<img src="https://github.com/${encodeURIComponent(RAW.login)}.png?size=300" alt="" onerror="var p=this.parentNode;p.textContent='${esc(initials)}'">` : esc(initials);
-  const off = (new Date(s.cal[0][0] + 'T00:00:00Z').getUTCDay() + 6) % 7;
+  const Y = RAW.year, cal = s.cal, P = 17.4, C = 14;
+  const off = cal.length ? monIdx(cal[0][0]) : 0, T = heatLevels(cal), HW = 53 * P, HH = 7 * P;
+  const cells = cal.map(([d, n], k) => `<rect x="${(Math.floor((k + off) / 7) * P).toFixed(1)}" y="${(monIdx(d) * P).toFixed(1)}" width="${C}" height="${C}" rx="3" fill="${HEAT[heatLv(n, T)]}"/>`).join('');
+  const initials = (RAW.name || RAW.login).split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  const avatar = ST.showAvatar && !RAW.demo ? `<img src="https://github.com/${encodeURIComponent(RAW.login)}.png?size=120" alt="" onerror="this.parentNode.textContent=this.parentNode.dataset.i">` : esc(initials);
+  const li = items => items.length ? items.map((x, k) => `<div class="li"><em>${k + 1}</em>${x}</div>`).join('') : '<div class="li">—</div>';
+  const fourth = s.ai ? [`${pct(s.aiLead, s.total)}%`, s.byClaude ? 'co-authored with Claude' : 'co-authored with AI'] : [fmt(s.active), 'active days'];
+  const stats = [[fmt(s.total), 'commits'], [fmt(s.prMerged), 'PRs merged'], [`${s.streak} days`, 'longest streak'], fourth];
+  $('#card').setAttribute('aria-label', `Share card: @${RAW.login}, ${fmt(s.calTotal)} ${s.useGh ? 'contributions' : 'commits and PRs'} in ${Y}, ${fmt(s.total)} commits, ${fmt(s.prMerged)} PRs merged, ${s.streak}-day streak, ${s.persona.name}`);
   $('#card').innerHTML = `
-  <div class="head"><div class="av">${avatar}</div><div><h1>My ${RAW.year}</h1>
-    <div class="who"><span>@${esc(RAW.login)}</span><span class="pill">${pct(s.priv,s.total)}% private</span></div></div></div>
-  <div class="crow">
-    <div class="tile lime" style="flex:1.3;height:300px"><div class="lab">Commits</div><div class="num" style="margin-top:12px">${fmt(s.total)}</div>
-      <div class="cbars">${s.months.map((v,i) => `<i class="${i===s.bestMonth?'hi':''}" style="height:${Math.max(Math.sqrt(v/maxM)*100,6)}%"></i>`).join('')}</div></div>
-    <div class="tile pink" style="flex:1;height:300px"><div class="lab">Streak</div><div class="num" style="margin-top:12px;font-size:136px">${s.streak}</div>
-      <div style="font:800 28px 'Segoe UI',sans-serif;margin-top:6px">days in a row</div><div class="dots">${'<i></i>'.repeat(7)}</div></div>
+  <div class="art">
+    <svg style="left:790px;top:-110px" width="260" height="260" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="${COL.lime}"/></svg>
+    <svg style="left:690px;top:-30px" width="120" height="120" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="39" fill="none" stroke="${COL.violet}" stroke-width="18"/></svg>
+    <svg style="left:850px;top:560px" width="110" height="110" viewBox="0 0 100 100" aria-hidden="true"><path d="${STAR(12, .76)}" fill="${COL.pink}"/></svg>
+    <div class="kicker">CODE · ${Y}</div>
+    <div class="wr">Wrapped</div>
+    <svg style="left:${((984 - HW) / 2).toFixed(0)}px;top:400px" width="${HW.toFixed(0)}" height="${HH.toFixed(0)}" viewBox="0 0 ${HW.toFixed(0)} ${HH.toFixed(0)}" aria-hidden="true">${cells}</svg>
+    <div class="handle"><span class="av" data-i="${esc(initials)}">${avatar}</span>@${esc(RAW.login)} · ${fmt(s.calTotal)} ${s.useGh ? 'contributions' : 'commits + PRs'}</div>
   </div>
-  <div class="crow">
-    <div class="tile lav" style="flex:1;height:200px"><div class="lab">Best month</div><div class="big2">${MN[s.bestMonth]}</div></div>
-    <div class="tile org" style="flex:1;height:200px"><div class="lab">Best day</div><div class="big2">${DN[s.topDow]}</div></div>
-    <div class="tile blu" style="flex:1;height:200px"><div class="lab">PRs merged</div><div class="big2" style="font-size:64px">${s.prMerged}</div></div>
+  <div class="cbody">
+    <div class="cl">
+      <div><div class="lab">Top repos</div>${li(s.repos.slice(0, 5).map(x => lab(repoLabel(x.i, false, true))))}</div>
+      <div><div class="lab">Top languages</div>${li(s.langs.slice(0, 5).map(l => esc(l.name)))}</div>
+    </div>
+    <div class="stats">${stats.map(([n, l]) => `<div class="st"><b>${n}</b><span>${l}</span></div>`).join('')}</div>
+    <div class="persona"><div class="lab">Coding personality</div><b>${esc(s.persona.name)}</b></div>
+    <div class="cchips" id="cchips">${s.roles.slice(0, 6).map(x => `<span>${esc(x.name)}</span>`).join('')}</div>
   </div>
-  ${langs.length ? `<div class="langs"><div class="t"><span class="lab" style="color:#e8e8e8">Languages</span><b>${esc(langs[0].name)}</b></div>
-    <div class="stack">${langs.map((l,i) => `<div style="width:${l.pct}%;background:${COL[i]}"></div>`).join('')}</div>
-    <div class="leg">${langs.map((l,i) => `<span style="--c:${COL[i]}">${esc(l.name)} ${l.pct}%</span>`).join('')}</div></div>` : ''}
-  <div class="power"><span class="lab">Power level</span><b>${levelOf(s.total)}</b></div>
-  <div class="cheat" style="grid-template-columns:repeat(${Math.ceil((s.cal.length+off)/7)},1fr)">${heatCells(s.cal,'i')}</div>
-  <div class="foot"><span><b></b>github wrapped</span><span>built locally with private-wrapped</span></div>`;
+  <div class="cfoot" id="cfoot"><span>CODE WRAPPED ${Y}</span><span>${s.newRepos ? `${s.newRepos.length} NEW REPOS` : `${s.repoCount} REPOS`} · ${s.langsTouched} LANGUAGES</span></div>`;
   fit();
 }
+// drop role chips that would run into the footer (needs the card on screen to measure)
+function fitChips() {
+  const chips = $('#cchips'), foot = $('#cfoot');
+  if (!chips || !foot || !$('#card').offsetParent) return;
+  const limit = foot.offsetTop - 24, top = chips.parentNode.offsetTop;
+  while (chips.children.length > 1 && top + chips.offsetTop + chips.offsetHeight > limit) chips.lastElementChild.remove();
+}
 function fit() {
-  const st = $('#stage'), s = Math.min(innerWidth/720, (innerHeight - (document.body.classList.contains('bare') ? 0 : 56))/1280, 1);
-  st.style.transform = `scale(${s})`; st.style.margin = `${-(1280*(1-s))/2}px ${-(720*(1-s))/2}px`;
+  const st = $('#stage'), k = Math.min((innerWidth - 24) / 1080, (innerHeight - 72) / 1920, 1);
+  st.style.transform = `scale(${k})`; st.style.margin = `${-(1920 * (1 - k)) / 2}px ${-(1080 * (1 - k)) / 2}px`;
 }
 addEventListener('resize', fit);
 
-function buildNav() {
-  const secs = [...document.querySelectorAll('#story section')], nav = $('#nav');
-  nav.innerHTML = secs.map((_,i) => `<a href="#" data-i="${i}"></a>`).join('');
-  nav.onclick = e => { e.preventDefault(); const i = e.target.dataset.i; if (i != null) secs[i].scrollIntoView(); };
-  if (window._io) window._io.disconnect();
-  window._io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const i = secs.indexOf(e.target); [...nav.children].forEach((a,j) => a.classList.toggle('on', i===j)); } }), { threshold: .6 });
-  secs.forEach(x => window._io.observe(x));
+function render() {
+  try { const s = compute(); renderStory(s); renderCard(s); fitChips(); }
+  catch (e) {
+    console.error(e);
+    $('#story').innerHTML = `<section class="bg-pink" aria-labelledby="h-err"><div class="c"><p class="eye">Something broke</p><h2 id="h-err" class="title mt2">This page could not read its data.</h2><p class="lead mt2">${esc(e.message || e)}. Re-run <code>python wrapped.py</code> to regenerate it.</p></div></section>`;
+  }
 }
-addEventListener('keydown', e => {
-  if (!document.body.classList.contains('view-story') || e.target.matches('input,select,textarea')) return;
-  const secs = [...document.querySelectorAll('#story section')];
-  const cur = secs.findIndex(s => Math.abs(s.getBoundingClientRect().top) < innerHeight/2);
-  if (['ArrowDown','PageDown',' ','ArrowRight'].includes(e.key)) { e.preventDefault(); secs[Math.min(cur+1, secs.length-1)].scrollIntoView(); }
-  if (['ArrowUp','PageUp','ArrowLeft'].includes(e.key)) { e.preventDefault(); secs[Math.max(cur-1, 0)].scrollIntoView(); }
-});
-
-function render() { const s = compute(); renderStory(s); renderCard(s); }
 
 // ---------- privacy panel ----------
 function tzList() {
   let l = []; try { l = Intl.supportedValuesOf('timeZone'); } catch(e) {}
-  if (!l.length) l = ['UTC','America/New_York','America/Chicago','America/Denver','America/Los_Angeles','Europe/London','Europe/Berlin','Europe/Riga','Asia/Dubai','Asia/Kolkata','Asia/Tokyo','Australia/Sydney'];
+  if (!l.length) l = ['UTC','America/New_York','America/Chicago','America/Denver','America/Los_Angeles','Europe/London','Europe/Berlin','Europe/Riga','Asia/Dubai','Asia/Tashkent','Asia/Kolkata','Asia/Tokyo','Australia/Sydney'];
   if (!l.includes(ST.tz)) l.unshift(ST.tz);
   if (!l.includes('UTC')) l.unshift('UTC');
   return l;
 }
 function buildPanel() {
   const owners = [...new Set(RAW.repos.map(ownerOf))];
-  const order = RAW.repos.map((r,i) => ({ i, n: RAW.commits.filter(c => c[0] === i).length })).sort((a,b) => b.n - a.n);
-  const opt = (v, cur, label) => `<option value="${v}" ${v===cur?'selected':''}>${label}</option>`;
+  const counts = {}; RAW.commits.forEach(c => counts[c[0]] = (counts[c[0]] || 0) + 1);
+  const order = RAW.repos.map((r, i) => ({ i, n: counts[i] || 0 })).sort((a, b) => b.n - a.n);
+  const opt = (v, cur, label) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(label)}</option>`;
   $('#panel').innerHTML = `
     <button class="btn" id="closep">Close</button>
-    <h3>Privacy &amp; names</h3>
+    <h2 id="ptitle">Privacy &amp; names</h2>
     <p>Everything is computed in this page. Your choices are remembered in this browser. Use <b>Save safe copy</b> to get a file you can share.</p>
-    <h4>Display</h4>
-    <label class="c"><input type="checkbox" data-k="showName" ${ST.showName?'checked':''}> Show my real name</label>
-    <label class="c"><input type="checkbox" data-k="showAvatar" ${ST.showAvatar?'checked':''}> Show my avatar on the card</label>
-    <label class="c">Time zone <select data-k="tz">${tzList().map(z => opt(z, ST.tz, z)).join('')}</select></label>
-    <h4>Quick actions for all repos</h4>
+    <fieldset><legend><h3>Display</h3></legend>
+    <label class="c"><input type="checkbox" data-k="showName" ${ST.showName ? 'checked' : ''}> Show my real name</label>
+    <label class="c"><input type="checkbox" data-k="showAvatar" ${ST.showAvatar ? 'checked' : ''}> Show my avatar on the card</label>
+    <label class="c"><input type="checkbox" data-k="showScopes" ${ST.showScopes ? 'checked' : ''}> Show commit scopes (from repos set to Show)</label>
+    <label class="c"><input type="checkbox" data-k="calSource" ${ST.calSource === 'github' ? 'checked' : ''} ${hasCal ? '' : 'disabled'}> Use GitHub’s contribution calendar</label>
+    <p>${hasCal ? 'GitHub’s calendar counts every repo, so <b>Exclude</b> does not change it. Untick to rebuild the calendar from the commits and PRs in this page instead.' : 'This file has no GitHub calendar, so the calendar is rebuilt from commits and PRs.'}</p>
+    <label class="c" for="tzsel">Time zone</label> <select id="tzsel" data-k="tz">${tzList().map(z => opt(z, ST.tz, z)).join('')}</select>
+    </fieldset>
+    <h3>Quick actions for all repos</h3>
     <div class="btns">
       <button class="btn" data-bulk="show">Show all</button>
       <button class="btn" data-bulk="blur-private">Blur private</button>
       <button class="btn" data-bulk="hide-private">Hide names of private</button>
-      <button class="btn" data-bulk="hide-all">Hide all names</button>
-      <button class="btn" data-bulk="exclude-org">Exclude other people's orgs</button>
+      <button class="btn" data-bulk="hide-all">Hide all names and orgs</button>
+      <button class="btn" data-bulk="exclude-org">Exclude other people’s orgs</button>
     </div>
-    <h4>Accounts &amp; orgs</h4>
-    <p>Rename an org (for example to "company") and/or blur it. Applies to every repo under it.</p>
-    ${owners.map(o => `<div class="orow" data-owner="${esc(o)}"><span class="n">${esc(o)}</span><input type="text" placeholder="alias, e.g. company" value="${esc((ST.owners[o]||{}).alias||'')}"><label class="c"><input type="checkbox" ${(ST.owners[o]||{}).blur?'checked':''}> blur</label></div>`).join('')}
-    <h4>Repositories</h4>
-    <input type="text" id="rfilter" placeholder="filter repos..." style="width:100%;margin-bottom:6px">
-    <p><b>Show</b> normal · <b>Blur</b> blurred on screen (becomes "Hidden repo" in the saved copy) · <b>Rename</b> your own label · <b>Hide name</b> "Hidden repo #n" · <b>Exclude</b> removed from every number.</p>
-    <div id="rlist">${order.map(({i,n}) => { const r = RAW.repos[i], c = ST.repos[r.name] || {m:'show'}; return `
-      <div class="rrow" data-i="${i}" data-name="${esc(r.name.toLowerCase())}"><span class="n">${esc(r.name)} ${r.private?'<small>private</small>':''}</span><small>${n} commits</small>
-        <select>${opt('show',c.m,'Show')}${opt('blur',c.m,'Blur')}${opt('rename',c.m,'Rename')}${opt('hide',c.m,'Hide name')}${opt('exclude',c.m,'Exclude')}</select>
-        ${c.m==='rename' ? `<input type="text" placeholder="label shown instead" value="${esc(c.t||'')}">` : ''}</div>`; }).join('')}</div>`;
+    <h3>Accounts &amp; orgs</h3>
+    <p>Rename an org (for example to “company”) and/or blur it. Applies to every repo under it.</p>
+    ${owners.map(o => `<div class="orow" data-owner="${esc(o)}"><span class="n">${esc(o)}</span><input type="text" aria-label="Alias for ${esc(o)}" placeholder="alias, e.g. company" value="${esc((ST.owners[o] || {}).alias || '')}"><label class="c"><input type="checkbox" ${(ST.owners[o] || {}).blur ? 'checked' : ''}> blur</label></div>`).join('')}
+    <h3>Repositories</h3>
+    <input type="text" id="rfilter" aria-label="Filter repos" placeholder="filter repos..." style="width:100%;margin-bottom:6px">
+    <p><b>Show</b> normal · <b>Blur</b> blurred on screen (becomes “Hidden repo” in the saved copy) · <b>Rename</b> your own label · <b>Hide name</b> “Hidden repo #n” · <b>Exclude</b> removed from every number except GitHub’s calendar and the new-repo count.</p>
+    <div id="rlist">${order.map(({ i, n }) => { const r = RAW.repos[i], c = ST.repos[r.name] || { m: 'show' }; return `
+      <div class="rrow" data-i="${i}" data-name="${esc(r.name.toLowerCase())}"><span class="n">${esc(r.name)} ${r.private ? '<small>private</small>' : ''}</span><small>${plural(n, 'commit')}</small>
+        <select aria-label="Mode for ${esc(r.name)}">${opt('show', c.m, 'Show')}${opt('blur', c.m, 'Blur')}${opt('rename', c.m, 'Rename')}${opt('hide', c.m, 'Hide name')}${opt('exclude', c.m, 'Exclude')}</select>
+        ${c.m === 'rename' ? `<input type="text" aria-label="Label for ${esc(r.name)}" placeholder="label shown instead" value="${esc(c.t || '')}">` : ''}</div>`; }).join('')}</div>`;
 }
+function openPanel() { buildPanel(); $('#panel').classList.add('open'); $('#bPriv').setAttribute('aria-expanded', 'true'); $('#closep').focus(); }
+function closePanel() { $('#panel').classList.remove('open'); $('#bPriv').setAttribute('aria-expanded', 'false'); $('#bPriv').focus(); }
 $('#panel').addEventListener('input', e => {
   const t = e.target;
-  if (t.id === 'rfilter') { const q = t.value.toLowerCase(); document.querySelectorAll('#rlist .rrow').forEach(r => r.style.display = r.dataset.name.includes(q) ? '' : 'none'); return; }
+  if (t.id === 'rfilter') { const q = t.value.toLowerCase(); document.querySelectorAll('#rlist .rrow').forEach(x => x.style.display = x.dataset.name.includes(q) ? '' : 'none'); return; }
   const orow = t.closest('.orow'), rrow = t.closest('.rrow');
   if (orow) { const o = orow.dataset.owner, c = ST.owners[o] = ST.owners[o] || {};
     if (t.type === 'text') c.alias = t.value.trim(); else c.blur = t.checked; save(); render(); }
-  else if (rrow) { const name = RAW.repos[+rrow.dataset.i].name, c = ST.repos[name] = ST.repos[name] || {m:'show'};
-    if (t.tagName === 'SELECT') { c.m = t.value; save(); buildPanel(); render(); } else { c.t = t.value; save(); render(); } }
-  else if (t.dataset.k) { const k = t.dataset.k; ST[k] = t.type === 'checkbox' ? t.checked : t.value; save(); render(); }
+  else if (rrow) { const name = RAW.repos[+rrow.dataset.i].name, c = ST.repos[name] = ST.repos[name] || { m: 'show' };
+    if (t.tagName === 'SELECT') { c.m = t.value; save(); buildPanel(); render(); const sel = document.querySelector(`#rlist .rrow[data-i="${rrow.dataset.i}"] select`); if (sel) sel.focus(); }
+    else { c.t = t.value; save(); render(); } }
+  else if (t.dataset.k) { const k = t.dataset.k;
+    if (k === 'calSource') ST.calSource = t.checked ? 'github' : 'commits';
+    else ST[k] = t.type === 'checkbox' ? t.checked : t.value;
+    save(); render(); }
 });
 $('#panel').addEventListener('click', e => {
-  if (e.target.id === 'closep') return $('#panel').classList.remove('open');
+  if (e.target.id === 'closep') return closePanel();
   const b = e.target.dataset.bulk; if (!b) return;
   RAW.repos.forEach(r => {
     const mine = ownerOf(r).toLowerCase() === RAW.login.toLowerCase();
@@ -393,52 +1125,78 @@ $('#panel').addEventListener('click', e => {
     if (b === 'exclude-org' && !mine) ST.repos[r.name] = { m: 'exclude' };
   });
   if (b === 'show') ST.owners = {};
+  if (b === 'hide-all') for (const o of new Set(RAW.repos.map(ownerOf))) if (o.toLowerCase() !== RAW.login.toLowerCase()) (ST.owners[o] = ST.owners[o] || {}).blur = true;
   save(); buildPanel(); render();
 });
 
 // ---------- safe copy ----------
-function saveSafeCopy() {
-  const keep = RAW.repos.map((r,i) => mode(i) !== 'exclude');
-  const remap = {}; const repos = [];
-  RAW.repos.forEach((r,i) => {
+// exact byte counts could fingerprint a hidden repo; the page only needs each language's share
+const shares = L => { const t = Object.values(L || {}).reduce((a, b) => a + (+b || 0), 0) || 1, o = {};
+  for (const [k, v] of Object.entries(L || {})) { const q = Math.round((+v || 0) / t * 1000); if (q > 0) o[k] = q; } return o; };
+function safeData() {
+  const keep = RAW.repos.map((r, i) => mode(i) !== 'exclude');
+  const remap = {}, repos = [];
+  RAW.repos.forEach((r, i) => {
     if (!keep[i]) return;
     remap[i] = repos.length;
     const o = ownerOf(r), oc = ST.owners[o] || {};
-    const l = repoLabel(i, true);
-    repos.push({ name: l.text, final: true, owner: oc.blur ? 'Hidden org' : (oc.alias || o), private: r.private, language: r.language, stars: 0,
-      owner_is_user: o.toLowerCase() === RAW.login.toLowerCase() });
+    repos.push({ name: repoLabel(i, true).text, final: true, owner: oc.blur ? 'Hidden org' : (oc.alias || o), private: r.private, language: r.language, stars: 0,
+      owner_is_user: o.toLowerCase() === RAW.login.toLowerCase(), fork: !!r.fork, langs: shares(r.langs) });
   });
-  const dataOut = { login: RAW.login, name: ST.showName ? RAW.name : null, year: RAW.year, generated: RAW.generated, reviewed: RAW.reviewed,
-    sanitized: true, demo: !!RAW.demo, preset: { tz: ST.tz, showName: ST.showName, showAvatar: ST.showAvatar },
-    repos, commits: RAW.commits.filter(c => keep[c[0]]).map(c => [remap[c[0]], c[1]]), prs: RAW.prs.filter(p => keep[p[0]]).map(p => [remap[p[0]], p[1], p[2]]) };
+  // keep only the scopes of repos shown by name, and only if scopes are on
+  const scopes = [], sIdx = {};
+  const scopeOf = c => { const k = c[6] ?? -1; if (k < 0 || !ST.showScopes || !isClear(c[0]) || !RAW.scopes[k]) return -1;
+    const v = RAW.scopes[k]; if (!(v in sIdx)) { sIdx[v] = scopes.length; scopes.push(v); } return sIdx[v]; };
+  let h = 0;
+  const coauthors = RAW.coauthors.map(a => a.ai ? { name: a.name, ai: true } : { name: `Co-author ${++h}`, ai: false });
+  const gh = ST.calSource === 'github' && hasCal;
+  return { login: RAW.login, name: ST.showName ? RAW.name : null, year: RAW.year, generated: RAW.generated, reviewed: RAW.reviewed,
+    sanitized: true, demo: !!RAW.demo, preset: { tz: ST.tz, showName: ST.showName, showAvatar: ST.showAvatar, calSource: gh ? 'github' : 'commits', showScopes: ST.showScopes },
+    repos, types: RAW.types, scopes, coauthors,
+    commits: RAW.commits.filter(c => keep[c[0]]).map(c => [remap[c[0]], c[1], c[2] ?? -1, c[3] ?? -1, c[4] || 0, c[5] ?? -1, scopeOf(c), c[7] || '', c[8] || []]),
+    prs: RAW.prs.filter(p => keep[p[0]]).map(p => [remap[p[0]], p[1], p[2], p[3] || null, p[4] || null, isClear(p[0]) ? (p[5] || null) : null]),
+    calendar: gh ? RAW.calendar : null, years: gh ? (RAW.years || null) : null, newRepos: RAW.newRepos || null };
+}
+function saveSafeCopy() {
   const doc = document.documentElement.cloneNode(true);
-  doc.querySelector('#data').textContent = JSON.stringify(dataOut).replace(/<\//g, '<\\/');
+  doc.querySelector('#data').textContent = JSON.stringify(safeData()).replace(/</g, '\\u003c');
   doc.querySelector('#story').innerHTML = ''; doc.querySelector('#card').innerHTML = ''; doc.querySelector('#panel').innerHTML = ''; doc.querySelector('#panel').className = ''; doc.querySelector('#nav').innerHTML = '';
   doc.querySelector('body').className = 'view-story'; doc.className = 'story';
+  doc.querySelector('#bStory').className = 'btn on'; doc.querySelector('#bStory').setAttribute('aria-pressed', 'true');
+  doc.querySelector('#bCard').className = 'btn'; doc.querySelector('#bCard').setAttribute('aria-pressed', 'false');
+  doc.querySelector('#bPriv').setAttribute('aria-expanded', 'false');
   const blob = new Blob(['<!DOCTYPE html>\n' + doc.outerHTML], { type: 'text/html' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `wrapped-${RAW.year}-safe.html`; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
+function askSave() {
+  const orgs = [...new Set(RAW.repos.filter((r, i) => mode(i) !== 'exclude').map(ownerOf))]
+    .filter(o => o.toLowerCase() !== RAW.login.toLowerCase() && !(ST.owners[o] || {}).blur).map(o => (ST.owners[o] || {}).alias || o);
+  const orgLine = orgs.length ? `\n\nThese account and org names stay visible: ${orgs.slice(0, 8).join(', ')}${orgs.length > 8 ? ', ...' : ''}. Alias or blur them under Accounts & orgs if you need to.` : '';
+  if (!confirm('Save a copy with your choices baked in?\n\n- Excluded repos are removed entirely.\n- Blurred repos are saved as "Hidden repo #n".\n- Human co-author names are replaced; scopes and PR titles are kept only for repos set to Show.\n- GitHub\'s calendar is kept only if "Use GitHub\'s contribution calendar" is on.\n\nThe copy contains your commit timestamps and only the repo names you chose to show.' + orgLine)) return;
+  saveSafeCopy();
+}
 
 // ---------- wiring ----------
 function setView(v) {
-  document.body.className = 'view-' + v + (location.hash === '#cardonly' ? ' bare' : ''); document.documentElement.className = v === 'story' ? 'story' : '';
+  document.body.className = 'view-' + v; document.documentElement.classList.toggle('story', v === 'story');
   $('#bStory').classList.toggle('on', v === 'story'); $('#bCard').classList.toggle('on', v === 'card');
-  if (v === 'card') fit();
+  $('#bStory').setAttribute('aria-pressed', v === 'story'); $('#bCard').setAttribute('aria-pressed', v === 'card');
+  if (v === 'card') { fit(); fitChips(); }
 }
 $('#bStory').onclick = () => setView('story'); $('#bCard').onclick = () => setView('card');
-$('#bPriv').onclick = () => { buildPanel(); $('#panel').classList.toggle('open'); };
-$('#bSave').onclick = () => {
-  if (!confirm('Save a copy with your choices baked in?\n\n- Excluded repos are removed entirely.\n- Blurred repos are saved as "Hidden repo #n".\n\nThe copy contains your commit timestamps and only the repo names you chose to show.')) return;
-  saveSafeCopy();
-};
+$('#bPriv').onclick = () => $('#panel').classList.contains('open') ? closePanel() : openPanel();
+$('#bSave').onclick = askSave;
+$('#story').addEventListener('click', e => {
+  const a = e.target.closest('[data-act]'); if (!a) return;
+  if (a.dataset.act === 'card') setView('card');
+  if (a.dataset.act === 'privacy') openPanel();
+  if (a.dataset.act === 'save') askSave();
+});
 document.title = `GitHub Wrapped ${RAW.year} - @${RAW.login}`;
-document.documentElement.className = 'story';
-if (RAW.demo) $('#demoTag').hidden = false;
+document.documentElement.classList.add('story');
+if (motionOK) document.documentElement.classList.add('anim');
 render();
-// deep links: page.html#card, #cardonly (no toolbar, used for screenshots) and #privacy
-if (location.hash === '#card' || location.hash === '#cardonly') setView('card');
-if (location.hash === '#privacy') { buildPanel(); $('#panel').classList.add('open'); }
 </script>
 </body>
 </html>

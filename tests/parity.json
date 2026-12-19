@@ -1,0 +1,489 @@
+{
+ "messages": [
+  {
+   "in": "feat(dashboard): key figures\n\nbody",
+   "out": {
+    "type": "feat",
+    "scope": "dashboard",
+    "one_char": "",
+    "coauthors": []
+   }
+  },
+  {
+   "in": "fix!: break it",
+   "out": {
+    "type": "fix",
+    "scope": null,
+    "one_char": "",
+    "coauthors": []
+   }
+  },
+  {
+   "in": "chore: x",
+   "out": {
+    "type": "chore",
+    "scope": null,
+    "one_char": "",
+    "coauthors": []
+   }
+  },
+  {
+   "in": "Merge branch 'a' into b",
+   "out": {
+    "type": null,
+    "scope": null,
+    "one_char": "",
+    "coauthors": []
+   }
+  },
+  {
+   "in": "x",
+   "out": {
+    "type": null,
+    "scope": null,
+    "one_char": "x",
+    "coauthors": []
+   }
+  },
+  {
+   "in": "é",
+   "out": {
+    "type": null,
+    "scope": null,
+    "one_char": "é",
+    "coauthors": []
+   }
+  },
+  {
+   "in": "docs(a b): z",
+   "out": {
+    "type": "docs",
+    "scope": "a b",
+    "one_char": "",
+    "coauthors": []
+   }
+  },
+  {
+   "in": "feat: hi\n\nCo-authored-by: Claude Opus 4 <noreply@anthropic.com>\nCo-authored-by: Dana Smith <dana@example.com>\nco-authored-by: Dana Smith <dana@example.com>\nCo-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>\nCo-authored-by: Claude <claude@example.com>\nCo-authored-by: Copilot <175728472+Copilot@users.noreply.github.com>",
+   "out": {
+    "type": "feat",
+    "scope": null,
+    "one_char": "",
+    "coauthors": [
+     {
+      "name": "Claude Opus 4",
+      "ai": true
+     },
+     {
+      "name": "Dana Smith",
+      "ai": false
+     },
+     {
+      "name": "dependabot[bot]",
+      "ai": true
+     },
+     {
+      "name": "Claude",
+      "ai": false
+     },
+     {
+      "name": "Copilot",
+      "ai": true
+     }
+    ]
+   }
+  },
+  {
+   "in": "Co-authored-by: a@b.c <x@y.z>\r\nCo-authored-by:  \r\nCo-authored-by: Cursor Agent <cursoragent@cursor.com>",
+   "out": {
+    "type": null,
+    "scope": null,
+    "one_char": "",
+    "coauthors": [
+     {
+      "name": "Cursor Agent",
+      "ai": true
+     }
+    ]
+   }
+  },
+  {
+   "in": "wip: not a known type",
+   "out": {
+    "type": null,
+    "scope": null,
+    "one_char": "",
+    "coauthors": []
+   }
+  },
+  {
+   "in": "",
+   "out": {
+    "type": null,
+    "scope": null,
+    "one_char": "",
+    "coauthors": []
+   }
+  },
+  {
+   "in": null,
+   "out": {
+    "type": null,
+    "scope": null,
+    "one_char": "",
+    "coauthors": []
+   }
+  },
+  {
+   "in": "refactor(api/v2): split",
+   "out": {
+    "type": "refactor",
+    "scope": "api/v2",
+    "one_char": "",
+    "coauthors": []
+   }
+  },
+  {
+   "in": "feat(a)!: b",
+   "out": {
+    "type": "feat",
+    "scope": "a",
+    "one_char": "",
+    "coauthors": []
+   }
+  }
+ ],
+ "ai": [
+  {
+   "name": "Claude Code",
+   "email": "",
+   "out": true
+  },
+  {
+   "name": "Claude",
+   "email": "",
+   "out": false
+  },
+  {
+   "name": "Claude 3.5 Sonnet",
+   "email": "",
+   "out": true
+  },
+  {
+   "name": "GitHub Copilot",
+   "email": "",
+   "out": true
+  },
+  {
+   "name": "Jules",
+   "email": "",
+   "out": false
+  },
+  {
+   "name": "Devin AI",
+   "email": "",
+   "out": true
+  },
+  {
+   "name": "x",
+   "email": "bot@anthropic.com",
+   "out": true
+  },
+  {
+   "name": "x",
+   "email": "a@sub.openai.com",
+   "out": true
+  },
+  {
+   "name": "x",
+   "email": "1+copilot@users.noreply.github.com",
+   "out": true
+  },
+  {
+   "name": "renovate[bot]",
+   "email": "",
+   "out": true
+  },
+  {
+   "name": "Dana",
+   "email": "",
+   "out": false
+  },
+  {
+   "name": "Cursor Agent",
+   "email": "",
+   "out": true
+  },
+  {
+   "name": "aider (gpt-4)",
+   "email": "",
+   "out": true
+  }
+ ],
+ "lines": {
+  "items": [
+   [
+    "octo/a",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   ],
+   [
+    "octo/a",
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   [
+    "octo/b",
+    "cccccccccccccccccccccccccccccccccccccccc"
+   ],
+   [
+    "bad",
+    "dddddddddddddddddddddddddddddddddddddddd"
+   ],
+   [
+    "octo/c",
+    "XYZ"
+   ],
+   [
+    "o/p/q",
+    "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+   ],
+   [
+    "/x",
+    "ffffffffffffffffffffffffffffffffffffffff"
+   ]
+  ],
+  "query": "query { r0: repository(owner: \"octo\", name: \"a\") { c0: object(oid: \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\") { ... on Commit { additions deletions } } c1: object(oid: \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\") { ... on Commit { additions deletions } } } r1: repository(owner: \"octo\", name: \"b\") { c0: object(oid: \"cccccccccccccccccccccccccccccccccccccccc\") { ... on Commit { additions deletions } } } }",
+  "index": {
+   "r0.c0": [
+    "octo/a",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   ],
+   "r0.c1": [
+    "octo/a",
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "r1.c0": [
+    "octo/b",
+    "cccccccccccccccccccccccccccccccccccccccc"
+   ]
+  }
+ },
+ "payload": {
+  "in": {
+   "commits": [
+    {
+     "repo": "octo/a",
+     "date": "2026-01-02T03:04:05Z",
+     "message": "feat(x): y\n\nCo-authored-by: Claude Code <noreply@anthropic.com>",
+     "parents": 1,
+     "add": 5,
+     "del": 2
+    },
+    {
+     "repo": "octo/a",
+     "date": "2026-01-03T03:04:05Z",
+     "message": "Merge x",
+     "parents": 2,
+     "add": null,
+     "del": null
+    },
+    {
+     "repo": "ext/z",
+     "date": "2026-02-03T03:04:05Z",
+     "message": "fix: z\n\nCo-authored-by: Dana <d@e.f>",
+     "parents": 1,
+     "add": 0,
+     "del": 0
+    }
+   ],
+   "prs": [
+    {
+     "repo": "ext/z",
+     "created": "2026-02-01T00:00:00Z",
+     "merged_at": "2026-02-02T00:00:00Z",
+     "state": "closed",
+     "title": "Fix the thing éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+    },
+    {
+     "repo": "octo/a",
+     "created": "2026-02-05T00:00:00Z",
+     "merged_at": null,
+     "state": "open",
+     "title": "mine"
+    },
+    {
+     "repo": "ext/p",
+     "created": "2026-02-06T00:00:00Z",
+     "merged_at": null,
+     "state": "closed",
+     "title": "private ext"
+    }
+   ],
+   "repos": {
+    "octo/a": {
+     "name": "octo/a",
+     "private": true,
+     "language": "Go",
+     "stars": 1,
+     "owner_is_user": true,
+     "fork": false,
+     "langs": {
+      "Go": 10
+     }
+    },
+    "ext/z": {
+     "name": "ext/z",
+     "private": false,
+     "language": null,
+     "stars": 5,
+     "owner_is_user": false,
+     "fork": false,
+     "langs": {}
+    },
+    "ext/p": {
+     "name": "ext/p",
+     "private": true,
+     "language": null,
+     "stars": 0,
+     "owner_is_user": false,
+     "fork": false,
+     "langs": {}
+    }
+   }
+  },
+  "out": {
+   "login": "octo",
+   "name": "Octo Cat",
+   "year": 2026,
+   "repos": [
+    {
+     "name": "ext/p",
+     "private": true,
+     "language": null,
+     "stars": 0,
+     "owner_is_user": false,
+     "fork": false,
+     "langs": {}
+    },
+    {
+     "name": "ext/z",
+     "private": false,
+     "language": null,
+     "stars": 5,
+     "owner_is_user": false,
+     "fork": false,
+     "langs": {}
+    },
+    {
+     "name": "octo/a",
+     "private": true,
+     "language": "Go",
+     "stars": 1,
+     "owner_is_user": true,
+     "fork": false,
+     "langs": {
+      "Go": 10
+     }
+    }
+   ],
+   "commits": [
+    [
+     2,
+     "2026-01-02T03:04:05Z",
+     5,
+     2,
+     0,
+     0,
+     0,
+     "",
+     [
+      0
+     ]
+    ],
+    [
+     2,
+     "2026-01-03T03:04:05Z",
+     -1,
+     -1,
+     1,
+     -1,
+     -1,
+     "",
+     []
+    ],
+    [
+     1,
+     "2026-02-03T03:04:05Z",
+     0,
+     0,
+     0,
+     1,
+     -1,
+     "",
+     [
+      1
+     ]
+    ]
+   ],
+   "types": [
+    "feat",
+    "fix"
+   ],
+   "scopes": [
+    "x"
+   ],
+   "coauthors": [
+    {
+     "name": "Claude Code",
+     "ai": true
+    },
+    {
+     "name": "Dana",
+     "ai": false
+    }
+   ],
+   "prs": [
+    [
+     1,
+     "2026-02-01T00:00:00Z",
+     1,
+     "2026-02-02T00:00:00Z",
+     "merged",
+     "Fix the thing éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+    ],
+    [
+     2,
+     "2026-02-05T00:00:00Z",
+     0,
+     null,
+     "open",
+     null
+    ],
+    [
+     0,
+     "2026-02-06T00:00:00Z",
+     0,
+     null,
+     "closed",
+     null
+    ]
+   ],
+   "reviewed": 3,
+   "calendar": [
+    [
+     "2026-01-01",
+     2
+    ]
+   ],
+   "years": {
+    "2026": 9
+   },
+   "newRepos": [
+    [
+     "2026-01-01T00:00:00Z",
+     0,
+     1
+    ]
+   ]
+  }
+ }
+}

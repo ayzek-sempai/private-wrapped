@@ -18,6 +18,7 @@ function open(source) {
     url: 'https://example.test/wrapped.html', runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: vc,
     beforeParse(w) {
       w.IntersectionObserver = class { observe() {} disconnect() {} };
+      w.matchMedia = q => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
       w.HTMLElement.prototype.scrollIntoView = function () {};
     },
   }).window;
@@ -30,7 +31,7 @@ const ok = name => console.log(`ok ${++n} - ${name}`);
 const w = open(html);
 const secs = () => w.document.querySelectorAll('#story section').length;
 assert.ok(secs() >= 8, `expected >= 8 slides, got ${secs()}`);
-assert.match(w.document.querySelector('#card').textContent, /My \d{4}/);
+assert.match(w.document.querySelector('#card').textContent, /Wrapped/);
 ok('story and card render');
 
 // 2. privacy controls change what is shown and what is counted
@@ -38,13 +39,13 @@ const ev = code => w.eval(code);
 const total0 = ev('compute().total');
 assert.ok(total0 > 0);
 ev(`ST.owners['acme-corp'] = { alias: 'company' }`);
-ev(`ST.repos['acme-corp/payments-api'] = { m: 'hide' }`);
-ev(`ST.repos['acme-corp/web-app'] = { m: 'rename', t: 'Secret Project' }`);
-ev(`ST.repos['acme-corp/infra'] = { m: 'blur' }`);
-ev(`ST.repos['demo-user/dotfiles'] = { m: 'exclude' }`);
+ev(`ST.repos['acme-corp/billing-api'] = { m: 'hide' }`);
+ev(`ST.repos['acme-corp/mobile-app'] = { m: 'rename', t: 'Secret Project' }`);
+ev(`ST.repos['octo-demo/atlas-dashboard'] = { m: 'blur' }`);
+ev(`ST.repos['octo-demo/dotfiles'] = { m: 'exclude' }`);
 ev('render()');
 const story = w.document.querySelector('#story').innerHTML;
-assert.ok(!story.includes('payments-api'), 'hidden repo name leaked into the story');
+assert.ok(!story.includes('billing-api'), 'hidden repo name leaked into the story');
 assert.ok(!story.includes('acme-corp'), 'aliased org name leaked into the story');
 assert.ok(story.includes('Secret Project'), 'rename not applied');
 assert.ok(story.includes('class="blur"'), 'blur not applied');
@@ -59,7 +60,7 @@ w.HTMLAnchorElement.prototype.click = function () {};
 ev('saveSafeCopy()');
 assert.ok(blob, 'no file was produced');
 const safe = await readBlob(w, blob);
-for (const secret of ['payments-api', 'acme-corp', 'infra', 'dotfiles', 'web-app']) {
+for (const secret of ['billing-api', 'acme-corp', 'atlas-dashboard', 'dotfiles', 'mobile-app']) {
   assert.ok(!safe.includes(secret), `safe copy still contains "${secret}"`);
 }
 assert.ok(safe.includes('Hidden repo #'), 'safe copy has no hidden-repo placeholder');

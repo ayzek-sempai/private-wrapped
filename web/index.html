@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+<title>private-wrapped: your GitHub Wrapped with private repos</title>
+<style>
+  @font-face{font-family:'Bricolage Grotesque';font-weight:200 800;font-display:swap;src:url(fonts/BricolageGrotesque-latin.woff2) format('woff2')}
+  @font-face{font-family:'JetBrains Mono';font-weight:100 800;font-display:swap;src:url(fonts/JetBrainsMono-latin.woff2) format('woff2')}
+  :root{--ink:#15121C;--ink2:#221D2E;--cream:#F4EFE6;--lime:#C8F23C;--pink:#FF5FA8;--orange:#FF7A30;
+    --display:'Bricolage Grotesque',system-ui,'Segoe UI',Arial,sans-serif;--mono:'JetBrains Mono',ui-monospace,Consolas,monospace}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--ink);color:var(--cream);font-family:var(--display);line-height:1.5;-webkit-font-smoothing:antialiased}
+  main{max-width:760px;margin:0 auto;padding:clamp(24px,6vw,64px) clamp(18px,5vw,32px) 80px}
+  h1{font-size:clamp(40px,9vw,76px);line-height:1;font-weight:800;letter-spacing:-.03em}
+  h1 em{font-style:normal;color:var(--lime)}
+  .lead{font-size:clamp(18px,2.4vw,22px);color:#D8D1E4;margin:18px 0 28px;max-width:34em}
+  .eye{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--lime)}
+  .safe{border:2px solid var(--lime);border-radius:20px;padding:20px 22px;background:#1d2410;margin-bottom:28px}
+  .safe h2{font-size:22px;margin:4px 0 10px}
+  .safe ul{padding-left:20px;display:grid;gap:7px}
+  .safe li::marker{color:var(--lime)}
+  .safe p{margin-top:12px;color:#C9C2D6;font-size:15px}
+  code,kbd{font-family:var(--mono);font-size:.9em;background:#ffffff14;border-radius:5px;padding:1px 6px}
+  a{color:var(--lime)}
+  form{background:var(--ink2);border-radius:20px;padding:22px;display:grid;gap:16px}
+  label{display:grid;gap:6px;font-weight:600}
+  label small{font-weight:400;color:#B9B1C8}
+  input[type=password],input[type=text],select{background:var(--ink);color:var(--cream);border:1px solid #f4efe64d;border-radius:10px;padding:11px 12px;font:inherit;font-family:var(--mono);font-size:15px;width:100%;min-height:44px}
+  .row{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
+  .row>*{flex:1 1 160px}
+  .chk{display:flex;gap:10px;align-items:flex-start;font-weight:400}
+  .chk input{width:20px;height:20px;accent-color:var(--lime);margin-top:3px;flex:none}
+  .btns{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  button{font:inherit;font-weight:700;border:0;border-radius:99px;padding:13px 26px;min-height:46px;cursor:pointer}
+  #go{background:var(--lime);color:var(--ink)}
+  #cancel{background:transparent;color:var(--cream);border:1px solid #f4efe64d}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  :focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+  #prog{display:none;margin-top:20px}
+  #prog h2{font-size:18px;margin-bottom:8px}
+  #log{background:#0d0b12;border-radius:12px;padding:14px;font-family:var(--mono);font-size:12.5px;line-height:1.6;max-height:260px;overflow:auto;white-space:pre-wrap;color:#cfc8dc}
+  #err{display:none;margin-top:16px;border:2px solid var(--pink);border-radius:14px;padding:14px 16px;color:#ffd3e8}
+  .alt{margin-top:26px;color:#B9B1C8;font-size:15px;display:grid;gap:8px}
+  details{margin-top:6px}
+  summary{cursor:pointer;font-weight:600}
+  details ol{padding-left:22px;margin-top:8px;display:grid;gap:6px;color:#D8D1E4}
+  footer{margin-top:40px;font-size:13px;color:#8f879e}
+</style>
+</head>
+<body>
+<main>
+  <p class="eye">private-wrapped</p>
+  <h1>Your GitHub Wrapped, <em>with the private repos</em>.</h1>
+  <p class="lead">Public wrapped tools only see public work. This one reads your private and organization repos too, and builds the whole page right here in your browser.</p>
+
+  <section class="safe" aria-labelledby="sec">
+    <p class="eye">Read this before you paste a token</p>
+    <h2 id="sec">Your token stays in your browser and never leaves it.</h2>
+    <ul>
+      <li><b>It lives in memory only.</b> It is not saved to disk, localStorage, cookies or the URL. Reload or close the tab and it is gone.</li>
+      <li><b>It is only ever sent to <code>api.github.com</code></b>, over HTTPS, to read your activity. This page has no server and no analytics, and a Content-Security-Policy in the page blocks every other destination. You can confirm it in your browser's Network tab.</li>
+      <li><b>Your data stays here too.</b> The finished page is built locally. Nothing is uploaded.</li>
+      <li><b>Use a short-lived token and delete it afterwards.</b> Create one that expires in 7 days with <code>repo</code> and <code>read:org</code> read access, and revoke it at <a href="https://github.com/settings/tokens" rel="noopener noreferrer">github.com/settings/tokens</a> when you are done.</li>
+    </ul>
+    <p>The code is open: <a href="https://github.com/ayzek-sempai/private-wrapped" rel="noopener noreferrer">view the source</a> (<code>web/collect.js</code> does all the fetching). A token pasted into any web page is only as safe as that page's code, so if you would rather not paste one, run <code>python wrapped.py</code> on your own machine instead. It makes the same page.</p>
+  </section>
+
+  <form id="f" autocomplete="off" novalidate>
+    <label for="tok">GitHub token
+      <small>Classic token with <code>repo</code> + <code>read:org</code>, or the output of <code>gh auth token</code>.
+        <a href="https://github.com/settings/tokens/new?scopes=repo,read:org&amp;description=private-wrapped%20(delete%20after%20use)" target="_blank" rel="noopener noreferrer">Create one</a></small>
+      <input id="tok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ghp_… or github_pat_…" aria-describedby="sec">
+    </label>
+    <div class="row">
+      <label for="year">Year<select id="year"></select></label>
+    </div>
+    <label class="chk" for="lines"><input id="lines" type="checkbox" checked>
+      <span>Read added and deleted lines <small>(adds a lines-of-code slide; slower for big years)</small></span></label>
+    <div class="btns">
+      <button id="go" type="submit">Build my Wrapped</button>
+      <button id="cancel" type="button" hidden>Cancel</button>
+      <a href="demo.html">or look at a demo first</a>
+    </div>
+    <div id="err" role="alert"></div>
+  </form>
+
+  <section id="prog" aria-live="polite" aria-labelledby="ph">
+    <h2 id="ph">Reading your year from GitHub…</h2>
+    <div id="log" role="log"></div>
+    <p class="alt">GitHub limits search to 30 requests a minute, so a busy year can take a few minutes. Keep this tab open.</p>
+  </section>
+
+  <div class="alt">
+    <details><summary>What does it read?</summary>
+      <ol>
+        <li>Your commits and pull requests for the chosen year (search API), and the number of PRs you reviewed.</li>
+        <li>Repo details and language sizes for the repos you touched, your contribution calendar, and the dates of repos you created.</li>
+        <li>With the lines option on, added and deleted line counts per commit (GraphQL).</li>
+      </ol>
+    </details>
+    <details><summary>Sharing the result</summary>
+      <ol>
+        <li>The page you get contains real repo names. Use the <b>Privacy</b> panel to blur, rename, hide or exclude repos.</li>
+        <li><b>Save safe copy</b> then downloads a file with those choices applied, which is the one to share.</li>
+      </ol>
+    </details>
+  </div>
+  <footer>MIT licensed. Not affiliated with GitHub.</footer>
+</main>
+<script src="collect.js"></script>
+<script>
+"use strict";
+(function () {
+  const $ = s => document.querySelector(s);
+  // Same policy as the <meta> above; it is re-applied to the generated page, which replaces this one.
+  const CSP = document.querySelector('meta[http-equiv="Content-Security-Policy"]').content;
+  const yearSel = $('#year');
+  const thisYear = new Date().getFullYear();
+  for (let y = thisYear; y >= thisYear - 6; y--) yearSel.add(new Option(String(y), String(y)));
+  const params = new URLSearchParams(location.search);
+  if (params.get('year') && [...yearSel.options].some(o => o.value === params.get('year'))) yearSel.value = params.get('year');
+  history.replaceState(null, '', location.pathname);
+
+  const logEl = $('#log'), errEl = $('#err'), go = $('#go'), cancel = $('#cancel'), tok = $('#tok');
+  let ctl = null;
+  const log = m => { logEl.textContent += m + '\n'; logEl.scrollTop = logEl.scrollHeight; };
+  const fail = m => { errEl.textContent = m; errEl.style.display = 'block'; };
+  const busy = on => { go.disabled = on; tok.disabled = on; yearSel.disabled = on; $('#lines').disabled = on; cancel.hidden = !on; };
+
+  cancel.onclick = () => { if (ctl) ctl.abort(); };
+
+  $('#f').addEventListener('submit', async ev => {
+    ev.preventDefault();
+    errEl.style.display = 'none';
+    let token = tok.value.trim();
+    if (!/^(gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|[0-9a-f]{40})$/.test(token)) {
+      fail('That does not look like a GitHub token. Paste a classic token (ghp_…), a fine-grained token (github_pat_…) or the output of "gh auth token".');
+      tok.focus();
+      return;
+    }
+    tok.value = '';                // the only copy now lives in this closure
+    logEl.textContent = '';
+    $('#prog').style.display = 'block';
+    busy(true);
+    ctl = new AbortController();
+    try {
+      const withLines = $('#lines').checked;
+      const data = await PW.run(token, parseInt(yearSel.value, 10), { log, signal: ctl.signal, withLines });
+      token = null;
+      log('Building the page ...');
+      const [tpl, fonts] = await Promise.all([
+        fetch('template.html', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('Could not load the page template.'); return r.text(); }),
+        PW.fontsCss(fetch.bind(window)),
+      ]);
+      const html = PW.embed(tpl, data, fonts, CSP);
+      document.open();
+      document.write(html);
+      document.close();
+    } catch (e) {
+      token = null;
+      busy(false);
+      if (e instanceof PW.CancelError) { log('Cancelled.'); return; }
+      fail(e instanceof PW.AuthError ? e.message
+        : 'Something went wrong: ' + (e && e.message ? e.message : e) + '\nIf this keeps happening, check that the token has the repo and read:org scopes and that your organization allows it (SSO).');
+    }
+  });
+})();
+</script>
+</body>
+</html>
