@@ -30,7 +30,7 @@ jobs:
           mkdir site
           python wrapped.py --demo --out site/index.html
           cp -r docs site/docs
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
