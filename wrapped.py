@@ -67,13 +67,25 @@ def find_token(cli_token):
     )
 
 
+def _github_host(api_url: str) -> str:
+    url = api_url.rstrip("/")
+    if url == "https://api.github.com":
+        return "https://github.com"
+    if url.endswith("/api/v3"):
+        return url[:-7]
+    parsed = urllib.parse.urlparse(url)
+    return f"{parsed.scheme}://{parsed.netloc}"
+
+
 class Client:
-    def __init__(self, token):
+    def __init__(self, token, api_url=API):
         self.token = token
+        self.api_url = api_url.rstrip("/")
         self.last_search = 0.0
 
     def get(self, path, params=None, search=False, tries=6):
-        url = API + path + ("?" + urllib.parse.urlencode(params) if params else "")
+        url = self.api_url + path + ("?" + urllib.parse.urlencode(params) if params else "")
+
         for attempt in range(tries):
             if search:
                 wait = SEARCH_PAUSE - (time.time() - self.last_search)
@@ -251,16 +263,36 @@ def main():
     ap.add_argument("--year", type=int, default=dt.date.today().year)
     ap.add_argument("--user", help="GitHub login (default: the user the token belongs to)")
     ap.add_argument("--token", help="GitHub token (default: GH_TOKEN, GITHUB_TOKEN or `gh auth token`)")
+    ap.add_argument("--api-url", default=API, help="GitHub API base URL (default: https://api.github.com)")
     ap.add_argument("--out", help="output file (default: wrapped-<year>.html)")
+    ap.add_argument("--json", nargs="?", const="default", metavar="FILE", help="write raw collected data as JSON instead of HTML")
     ap.add_argument("--open", action="store_true", help="open the page when done")
     ap.add_argument("--demo", action="store_true", help="use fake sample data, no token or network needed")
     args = ap.parse_args()
 
+    if args.json:
+        if args.json != "default":
+            json_file = args.json
+        elif args.out:
+            json_file = args.out
+        else:
+            json_file = f"wrapped-{args.year}-demo.json" if args.demo else f"wrapped-{args.year}.json"
+
     if args.demo:
-        write_page(demo_data(args.year), args.out or f"wrapped-{args.year}-demo.html", args.open)
+        data = demo_data(args.year)
+        data["api_url"] = args.api_url
+        data["github_host"] = _github_host(args.api_url)
+        if args.json:
+            out = Path(json_file)
+            out.write_text(json.dumps(data, indent=2), encoding="utf-8")
+            log(f"\nDone: {out.resolve()}")
+            if args.open:
+                webbrowser.open(out.resolve().as_uri())
+            return
+        write_page(data, args.out or f"wrapped-{args.year}-demo.html", args.open)
         return
 
-    client = Client(find_token(args.token))
+    client = Client(find_token(args.token), api_url=args.api_url)
     me = client.get("/user")
     if not me:
         sys.exit("Could not read your GitHub profile with that token.")
@@ -280,13 +312,23 @@ def main():
         "name": me.get("name") if login.lower() == me["login"].lower() else login,
         "year": args.year,
         "generated": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "api_url": args.api_url,
+        "github_host": _github_host(args.api_url),
         "repos": [repos[n] for n in names],
         "commits": [[idx[r], d] for r, d, _ in commits],
         "prs": [[idx[r], d, 1 if m else 0] for r, d, m in prs],
         "reviewed": reviewed,
     }
+    if args.json:
+        out = Path(json_file)
+        out.write_text(json.dumps(data, indent=2), encoding="utf-8")
+        log(f"\nDone: {out.resolve()}")
+        if args.open:
+            webbrowser.open(out.resolve().as_uri())
+        return
     write_page(data, args.out or f"wrapped-{args.year}.html", args.open)
     log("Open it, then use the Privacy panel to blur, rename or hide any repo before sharing.")
+
 
 
 if __name__ == "__main__":
