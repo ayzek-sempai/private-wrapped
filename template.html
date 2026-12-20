@@ -205,7 +205,16 @@ function compute() {
     if (p.h < 5) night++; if (dow === 0 || dow === 6) weekend++;
     repoN[c[0]] = (repoN[c[0]]||0) + 1;
     const o = ownerOf(r); ownerN[o] = (ownerN[o]||0) + 1;
-    if (r.language) langN[r.language] = (langN[r.language]||0) + 1;
+  });
+  RAW.repos.forEach((r, i) => {
+    if (mode(i) === 'exclude' || !(repoN[i] > 0)) return;
+    if (r.languages && Object.keys(r.languages).length > 0) {
+      for (const [lang, bytes] of Object.entries(r.languages)) {
+        langN[lang] = (langN[lang] || 0) + bytes;
+      }
+    } else if (r.language) {
+      langN[r.language] = (langN[r.language] || 0) + repoN[i];
+    }
   });
   // calendar
   const cal = [];
@@ -284,7 +293,7 @@ function renderCard(s) {
   const maxM = Math.max(...s.months,1), langs = s.langs;
   const initials = (RAW.name || RAW.login).split(/\s+/).map(w => w[0]).join('').slice(0,2).toUpperCase();
   const avatar = ST.showAvatar && !RAW.demo
-    ? `<img src="https://github.com/${encodeURIComponent(RAW.login)}.png?size=300" alt="" onerror="var p=this.parentNode;p.textContent='${esc(initials)}'">` : esc(initials);
+    ? `<img src="${RAW.github_host || 'https://github.com'}/${encodeURIComponent(RAW.login)}.png?size=300" alt="" onerror="var p=this.parentNode;p.textContent='${esc(initials)}'">` : esc(initials);
   const off = (new Date(s.cal[0][0] + 'T00:00:00Z').getUTCDay() + 6) % 7;
   $('#card').innerHTML = `
   <div class="head"><div class="av">${avatar}</div><div><h1>My ${RAW.year}</h1>
