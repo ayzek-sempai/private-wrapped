@@ -67,13 +67,43 @@ def find_token(cli_token):
     )
 
 
+def _github_host(api_url: str) -> str:
+    url = api_url.rstrip("/")
+    if url == "https://api.github.com":
+        return "https://github.com"
+    if url.endswith("/api/v3"):
+        return url[:-7]
+    parsed = urllib.parse.urlparse(url)
+    return f"{parsed.scheme}://{parsed.netloc}"
+
+
 class Client:
-    def __init__(self, token):
+    def __init__(self, token, api_url=API):
         self.token = token
+        self.api_url = api_url.rstrip("/")
         self.last_search = 0.0
 
+    def graphql(self, query, variables=None):
+        url = self.api_url.rsplit("/api/v3", 1)[0] + "/graphql" if "/api/v3" in self.api_url else "https://api.github.com/graphql"
+        req = urllib.request.Request(
+            url,
+            data=json.dumps({"query": query, "variables": variables or {}}).encode("utf-8"),
+            headers={
+                "Authorization": "Bearer " + self.token,
+                "Content-Type": "application/json",
+                "User-Agent": "private-wrapped",
+            },
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                res = json.loads(r.read().decode("utf-8"))
+                return res.get("data")
+        except Exception:
+            return None
+
     def get(self, path, params=None, search=False, tries=6):
-        url = API + path + ("?" + urllib.parse.urlencode(params) if params else "")
+        url = self.api_url + path + ("?" + urllib.parse.urlencode(params) if params else "")
+
         for attempt in range(tries):
             if search:
                 wait = SEARCH_PAUSE - (time.time() - self.last_search)
@@ -172,19 +202,41 @@ def collect(client, login, year):
     rv = client.get("/search/issues", {"q": q, "per_page": 1}, search=True)
     reviewed = rv["total_count"] if rv else 0
 
+    log("Checking commit totals across all branches via GraphQL ...")
+    query = """
+    query($login: String!, $from: DateTime!, $to: DateTime!) {
+      user(login: $login) {
+        contributionsCollection(from: $from, to: $to) {
+          totalCommitContributions
+        }
+      }
+    }
+    """
+    from_iso = f"{start.isoformat()}T00:00:00Z"
+    to_iso = f"{end.isoformat()}T23:59:59Z"
+    gql_res = client.graphql(query, {"login": login, "from": from_iso, "to": to_iso})
+    total_all_branches = None
+    if gql_res and gql_res.get("user"):
+        coll = gql_res["user"].get("contributionsCollection") or {}
+        total_all_branches = coll.get("totalCommitContributions")
+        if total_all_branches is not None:
+            log(f"  total commits across all branches (GraphQL): {total_all_branches}")
+
     log("Reading repo details ...")
     names = sorted({c[0] for c in commits} | {p[0] for p in prs})
     repos = {}
     for n in names:
         info = client.get(f"/repos/{n}") or {}
+        langs_data = client.get(f"/repos/{n}/languages") or {}
         repos[n] = {
             "name": n,
             "private": bool(info.get("private", True)),
             "language": info.get("language"),
+            "languages": langs_data if isinstance(langs_data, dict) else {},
             "stars": info.get("stargazers_count", 0),
             "owner_is_user": n.split("/")[0].lower() == login.lower(),
         }
-    return commits, prs, reviewed, repos
+    return commits, prs, reviewed, repos, total_all_branches
 
 
 def demo_data(year):
@@ -194,13 +246,13 @@ def demo_data(year):
     rnd = random.Random(year)
     # name, private, language, relative weight
     repos = [
-        ("acme-corp/payments-api", True, "Go", 30),
-        ("acme-corp/web-app", True, "TypeScript", 26),
-        ("acme-corp/infra", True, "HCL", 14),
-        ("acme-corp/mobile", True, "Kotlin", 6),
-        ("demo-user/side-project", True, "Python", 12),
-        ("demo-user/open-source-lib", False, "Python", 8),
-        ("demo-user/dotfiles", False, "Shell", 4),
+        ("acme-corp/payments-api", True, "Go", 30, {"Go": 45000, "SQL": 5000}),
+        ("acme-corp/web-app", True, "TypeScript", 26, {"TypeScript": 38000, "HTML": 4000, "CSS": 3000}),
+        ("acme-corp/infra", True, "HCL", 14, {"HCL": 18000, "Shell": 2000}),
+        ("acme-corp/mobile", True, "Kotlin", 6, {"Kotlin": 12000}),
+        ("demo-user/side-project", True, "Python", 12, {"Python": 15000}),
+        ("demo-user/open-source-lib", False, "Python", 8, {"Python": 10000}),
+        ("demo-user/dotfiles", False, "Shell", 4, {"Shell": 3000}),
     ]
     repos.sort(key=lambda r: r[0])
     weights = [r[3] for r in repos]
@@ -230,8 +282,8 @@ def demo_data(year):
     return {
         "login": "demo-user", "name": "Demo User", "year": year, "demo": True,
         "generated": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "repos": [{"name": n, "private": pv, "language": lang, "stars": 0, "owner_is_user": n.startswith("demo-user/")}
-                  for n, pv, lang, _ in repos],
+        "repos": [{"name": n, "private": pv, "language": lang, "languages": langs, "stars": 0, "owner_is_user": n.startswith("demo-user/")}
+                  for n, pv, lang, _, langs in repos],
         "commits": commits, "prs": prs, "reviewed": 14,
     }
 
@@ -251,16 +303,36 @@ def main():
     ap.add_argument("--year", type=int, default=dt.date.today().year)
     ap.add_argument("--user", help="GitHub login (default: the user the token belongs to)")
     ap.add_argument("--token", help="GitHub token (default: GH_TOKEN, GITHUB_TOKEN or `gh auth token`)")
+    ap.add_argument("--api-url", default=API, help="GitHub API base URL (default: https://api.github.com)")
     ap.add_argument("--out", help="output file (default: wrapped-<year>.html)")
+    ap.add_argument("--json", nargs="?", const="default", metavar="FILE", help="write raw collected data as JSON instead of HTML")
     ap.add_argument("--open", action="store_true", help="open the page when done")
     ap.add_argument("--demo", action="store_true", help="use fake sample data, no token or network needed")
     args = ap.parse_args()
 
+    if args.json:
+        if args.json != "default":
+            json_file = args.json
+        elif args.out:
+            json_file = args.out
+        else:
+            json_file = f"wrapped-{args.year}-demo.json" if args.demo else f"wrapped-{args.year}.json"
+
     if args.demo:
-        write_page(demo_data(args.year), args.out or f"wrapped-{args.year}-demo.html", args.open)
+        data = demo_data(args.year)
+        data["api_url"] = args.api_url
+        data["github_host"] = _github_host(args.api_url)
+        if args.json:
+            out = Path(json_file)
+            out.write_text(json.dumps(data, indent=2), encoding="utf-8")
+            log(f"\nDone: {out.resolve()}")
+            if args.open:
+                webbrowser.open(out.resolve().as_uri())
+            return
+        write_page(data, args.out or f"wrapped-{args.year}-demo.html", args.open)
         return
 
-    client = Client(find_token(args.token))
+    client = Client(find_token(args.token), api_url=args.api_url)
     me = client.get("/user")
     if not me:
         sys.exit("Could not read your GitHub profile with that token.")
@@ -268,10 +340,14 @@ def main():
     if login.lower() != me["login"].lower():
         log(f"note: fetching public + shared data for {login}; only the token owner's private repos are visible.")
 
-    commits, prs, reviewed, repos = collect(client, login, args.year)
+    commits, prs, reviewed, repos, total_all_branches = collect(client, login, args.year)
     if not commits:
-        log("No commits found. Common reasons: wrong year, commits made with an email that is not linked to "
-            "your GitHub account, or an org that blocks this token (check Settings > Applications / SSO).")
+        log("No commits found. Common reasons:\n"
+            "  1. Wrong year or zero commits in this period.\n"
+            "  2. Commits were made with an email not linked to your GitHub account (check GitHub Settings > Emails).\n"
+            "  3. Your org uses SAML SSO or OAuth restrictions. Authorize your token or CLI for the org:\n"
+            "     - GitHub CLI: gh auth refresh -h github.com -s repo,read:org\n"
+            "     - PAT Token: GitHub Settings > Personal Access Tokens > Configure SSO / Authorize.")
 
     names = sorted(repos)
     idx = {n: i for i, n in enumerate(names)}
@@ -280,13 +356,24 @@ def main():
         "name": me.get("name") if login.lower() == me["login"].lower() else login,
         "year": args.year,
         "generated": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "api_url": args.api_url,
+        "github_host": _github_host(args.api_url),
+        "total_all_branches": total_all_branches,
         "repos": [repos[n] for n in names],
         "commits": [[idx[r], d] for r, d, _ in commits],
         "prs": [[idx[r], d, 1 if m else 0] for r, d, m in prs],
         "reviewed": reviewed,
     }
+    if args.json:
+        out = Path(json_file)
+        out.write_text(json.dumps(data, indent=2), encoding="utf-8")
+        log(f"\nDone: {out.resolve()}")
+        if args.open:
+            webbrowser.open(out.resolve().as_uri())
+        return
     write_page(data, args.out or f"wrapped-{args.year}.html", args.open)
     log("Open it, then use the Privacy panel to blur, rename or hide any repo before sharing.")
+
 
 
 if __name__ == "__main__":

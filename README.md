@@ -37,6 +37,8 @@ Options:
 | --- | --- |
 | `--year 2025` | Year to analyse (default: current year) |
 | `--out file.html` | Output path (default `wrapped-<year>.html`) |
+| `--json [file]` | Write raw collected data as JSON instead of HTML |
+| `--api-url URL` | Base URL for GitHub Enterprise Server (e.g. `https://ghes.company.com/api/v3`) |
 | `--token TOKEN` | Use a specific token instead of `GH_TOKEN` / `GITHUB_TOKEN` / `gh auth token` |
 | `--open` | Open the result in your browser |
 | `--demo` | Use fake sample data. No token or network needed |
@@ -81,6 +83,17 @@ Org rows let you set an **alias** and/or **blur** for all repos under that org. 
 - Orgs with OAuth app restrictions or SAML SSO may hide their repos until you authorize your token or CLI for that org.
 - GitHub's search API is rate limited (30 requests/minute), so a busy year can take a few minutes. The script waits and retries automatically.
 - The shareable card avatar loads from `github.com`. Uncheck "Show my avatar" to avoid that request.
+
+## Troubleshooting missing org repos
+
+If repositories or commits from an organization are missing from your Wrapped report:
+
+1. **SAML SSO Authorization**: If your organization enforces SAML Single Sign-On, authorize your token:
+   - **GitHub CLI (`gh`)**: Run `gh auth refresh -h github.com -s repo,read:org` and follow the browser prompt.
+   - **Personal Access Tokens (PAT)**: Go to **GitHub Settings > Personal Access Tokens**, locate your token, click **Configure SSO**, and authorize the organization.
+2. **OAuth App Restrictions**: If your organization restricts third-party OAuth access, ask an org admin to approve access for your application.
+3. **Commit Email Address**: Ensure the email address used in your git commits (`git config user.email`) is added to your [GitHub Email Settings](https://github.com/settings/emails).
+
 
 ## Contributing
 
