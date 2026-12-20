@@ -270,8 +270,12 @@ def main():
 
     commits, prs, reviewed, repos = collect(client, login, args.year)
     if not commits:
-        log("No commits found. Common reasons: wrong year, commits made with an email that is not linked to "
-            "your GitHub account, or an org that blocks this token (check Settings > Applications / SSO).")
+        log("No commits found. Common reasons:\n"
+            "  1. Wrong year or zero commits in this period.\n"
+            "  2. Commits were made with an email not linked to your GitHub account (check GitHub Settings > Emails).\n"
+            "  3. Your org uses SAML SSO or OAuth restrictions. Authorize your token or CLI for the org:\n"
+            "     - GitHub CLI: gh auth refresh -h github.com -s repo,read:org\n"
+            "     - PAT Token: GitHub Settings > Personal Access Tokens > Configure SSO / Authorize.")
 
     names = sorted(repos)
     idx = {n: i for i, n in enumerate(names)}

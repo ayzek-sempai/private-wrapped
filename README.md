@@ -82,6 +82,17 @@ Org rows let you set an **alias** and/or **blur** for all repos under that org. 
 - GitHub's search API is rate limited (30 requests/minute), so a busy year can take a few minutes. The script waits and retries automatically.
 - The shareable card avatar loads from `github.com`. Uncheck "Show my avatar" to avoid that request.
 
+## Troubleshooting missing org repos
+
+If repositories or commits from an organization are missing from your Wrapped report:
+
+1. **SAML SSO Authorization**: If your organization enforces SAML Single Sign-On, authorize your token:
+   - **GitHub CLI (`gh`)**: Run `gh auth refresh -h github.com -s repo,read:org` and follow the browser prompt.
+   - **Personal Access Tokens (PAT)**: Go to **GitHub Settings > Personal Access Tokens**, locate your token, click **Configure SSO**, and authorize the organization.
+2. **OAuth App Restrictions**: If your organization restricts third-party OAuth access, ask an org admin to approve access for your application.
+3. **Commit Email Address**: Ensure the email address used in your git commits (`git config user.email`) is added to your [GitHub Email Settings](https://github.com/settings/emails).
+
+
 ## Contributing
 
 Contributions are welcome. You can develop against the demo data without any token. See [CONTRIBUTING.md](CONTRIBUTING.md), pick a [good first issue](https://github.com/ayzek-sempai/private-wrapped/labels/good%20first%20issue), or ask in [Discussions](https://github.com/ayzek-sempai/private-wrapped/discussions). Changes to `main` go through pull requests with one maintainer approval. Security issues: see [SECURITY.md](SECURITY.md).
