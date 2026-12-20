@@ -252,12 +252,29 @@ def main():
     ap.add_argument("--user", help="GitHub login (default: the user the token belongs to)")
     ap.add_argument("--token", help="GitHub token (default: GH_TOKEN, GITHUB_TOKEN or `gh auth token`)")
     ap.add_argument("--out", help="output file (default: wrapped-<year>.html)")
+    ap.add_argument("--json", nargs="?", const="default", metavar="FILE", help="write raw collected data as JSON instead of HTML")
     ap.add_argument("--open", action="store_true", help="open the page when done")
     ap.add_argument("--demo", action="store_true", help="use fake sample data, no token or network needed")
     args = ap.parse_args()
 
+    if args.json:
+        if args.json != "default":
+            json_file = args.json
+        elif args.out:
+            json_file = args.out
+        else:
+            json_file = f"wrapped-{args.year}-demo.json" if args.demo else f"wrapped-{args.year}.json"
+
     if args.demo:
-        write_page(demo_data(args.year), args.out or f"wrapped-{args.year}-demo.html", args.open)
+        data = demo_data(args.year)
+        if args.json:
+            out = Path(json_file)
+            out.write_text(json.dumps(data, indent=2), encoding="utf-8")
+            log(f"\nDone: {out.resolve()}")
+            if args.open:
+                webbrowser.open(out.resolve().as_uri())
+            return
+        write_page(data, args.out or f"wrapped-{args.year}-demo.html", args.open)
         return
 
     client = Client(find_token(args.token))
@@ -285,8 +302,16 @@ def main():
         "prs": [[idx[r], d, 1 if m else 0] for r, d, m in prs],
         "reviewed": reviewed,
     }
+    if args.json:
+        out = Path(json_file)
+        out.write_text(json.dumps(data, indent=2), encoding="utf-8")
+        log(f"\nDone: {out.resolve()}")
+        if args.open:
+            webbrowser.open(out.resolve().as_uri())
+        return
     write_page(data, args.out or f"wrapped-{args.year}.html", args.open)
     log("Open it, then use the Privacy panel to blur, rename or hide any repo before sharing.")
+
 
 
 if __name__ == "__main__":

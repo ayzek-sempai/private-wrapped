@@ -37,6 +37,7 @@ Options:
 | --- | --- |
 | `--year 2025` | Year to analyse (default: current year) |
 | `--out file.html` | Output path (default `wrapped-<year>.html`) |
+| `--json [file]` | Write raw collected data as JSON instead of HTML |
 | `--token TOKEN` | Use a specific token instead of `GH_TOKEN` / `GITHUB_TOKEN` / `gh auth token` |
 | `--open` | Open the result in your browser |
 | `--demo` | Use fake sample data. No token or network needed |
