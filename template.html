@@ -95,6 +95,14 @@
   .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;font:500 22px Consolas,monospace;color:#bbb}
   .foot b{display:inline-block;width:22px;height:22px;border-radius:6px;background:#f4f1ea;vertical-align:-4px;margin-right:12px}
 
+  /* card themes */
+  #card[data-theme="light"] { background:#f8fafc; color:#0f172a }
+  #card[data-theme="light"] .tile { background:#e2e8f0; color:#0f172a }
+  #card[data-theme="light"] .head .who .pill { background:#cbd5e1; color:#0f172a }
+  #card[data-theme="sunset"] { background:#1e1022; color:#fdf4ff }
+  #card[data-theme="sunset"] .tile { background:#3b1e47; color:#fdf4ff }
+  #card[data-theme="sunset"] .head .who .pill { background:#581c87; color:#fdf4ff }
+
   /* privacy panel */
   #panel{position:fixed;top:0;right:0;bottom:0;width:min(520px,100vw);background:#12141f;border-left:1px solid #ffffff22;z-index:40;transform:translateX(105%);transition:transform .25s;overflow:auto;padding:18px 18px 40px;font-size:14px}
   #panel.open{transform:none}
@@ -147,7 +155,7 @@ const hr = h => (h%12||12) + (h<12?' AM':' PM');
 
 // ---------- settings ----------
 const localTz = (()=>{ try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch(e){ return 'UTC'; } })();
-const defaults = () => ({ tz: localTz, showName: true, showAvatar: true, owners: {}, repos: {} });
+const defaults = () => ({ tz: localTz, showName: true, showAvatar: true, theme: 'dark', owners: {}, repos: {} });
 let ST = Object.assign(defaults(), RAW.preset || {});
 try { Object.assign(ST, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch(e){}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch(e){} };
@@ -281,6 +289,7 @@ function heatCells(cal, kind) {
 }
 
 function renderCard(s) {
+  $('#card').setAttribute('data-theme', ST.theme || 'dark');
   const maxM = Math.max(...s.months,1), langs = s.langs;
   const initials = (RAW.name || RAW.login).split(/\s+/).map(w => w[0]).join('').slice(0,2).toUpperCase();
   const avatar = ST.showAvatar && !RAW.demo
@@ -351,6 +360,7 @@ function buildPanel() {
     <h4>Display</h4>
     <label class="c"><input type="checkbox" data-k="showName" ${ST.showName?'checked':''}> Show my real name</label>
     <label class="c"><input type="checkbox" data-k="showAvatar" ${ST.showAvatar?'checked':''}> Show my avatar on the card</label>
+    <label class="c">Card theme <select data-k="theme">${['dark','light','sunset'].map(t => opt(t, ST.theme||'dark', t[0].toUpperCase()+t.slice(1))).join('')}</select></label>
     <label class="c">Time zone <select data-k="tz">${tzList().map(z => opt(z, ST.tz, z)).join('')}</select></label>
     <h4>Quick actions for all repos</h4>
     <div class="btns">
@@ -409,7 +419,7 @@ function saveSafeCopy() {
       owner_is_user: o.toLowerCase() === RAW.login.toLowerCase() });
   });
   const dataOut = { login: RAW.login, name: ST.showName ? RAW.name : null, year: RAW.year, generated: RAW.generated, reviewed: RAW.reviewed,
-    sanitized: true, demo: !!RAW.demo, preset: { tz: ST.tz, showName: ST.showName, showAvatar: ST.showAvatar },
+    sanitized: true, demo: !!RAW.demo, preset: { tz: ST.tz, showName: ST.showName, showAvatar: ST.showAvatar, theme: ST.theme },
     repos, commits: RAW.commits.filter(c => keep[c[0]]).map(c => [remap[c[0]], c[1]]), prs: RAW.prs.filter(p => keep[p[0]]).map(p => [remap[p[0]], p[1], p[2]]) };
   const doc = document.documentElement.cloneNode(true);
   doc.querySelector('#data').textContent = JSON.stringify(dataOut).replace(/<\//g, '<\\/');
