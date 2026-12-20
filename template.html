@@ -118,6 +118,7 @@
 <div id="bar">
   <button id="bStory" class="on">Story</button>
   <button id="bCard">Card</button>
+  <button id="bPng" title="Download the card as a PNG image">Download PNG</button>
   <span id="demoTag" class="tag" hidden>demo data, not a real account</span>
   <span class="sp"></span>
   <button id="bPriv">Privacy &amp; names</button>
@@ -426,8 +427,57 @@ function setView(v) {
   $('#bStory').classList.toggle('on', v === 'story'); $('#bCard').classList.toggle('on', v === 'card');
   if (v === 'card') fit();
 }
+function downloadCardPng() {
+  const cardEl = document.getElementById('card');
+  const width = cardEl.offsetWidth || 540;
+  const height = cardEl.offsetHeight || 960;
+  const styleElements = Array.from(document.querySelectorAll('style')).map(s => s.innerHTML).join('\n');
+  const theme = cardEl.getAttribute('data-theme') || 'dark';
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
+    <style>${styleElements}</style>
+    <foreignObject width="100%" height="100%">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;">
+        <div class="card" data-theme="${theme}" style="width:100%;height:100%;box-sizing:border-box;">
+          ${cardEl.innerHTML}
+        </div>
+      </div>
+    </foreignObject>
+  </svg>`;
+
+  const img = new Image();
+  const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+
+  img.onload = function() {
+    const canvas = document.createElement('canvas');
+    canvas.width = width * 2;
+    canvas.height = height * 2;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(2, 2);
+    ctx.drawImage(img, 0, 0);
+    URL.revokeObjectURL(url);
+
+    try {
+      const a = document.createElement('a');
+      a.download = `wrapped-${RAW.year}-card.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    } catch(e) {
+      alert("PNG export blocked by cross-origin avatar. Uncheck 'Show my avatar' in Privacy panel and try again.");
+    }
+  };
+  img.onerror = function() {
+    URL.revokeObjectURL(url);
+    alert("Could not generate PNG image.");
+  };
+  img.src = url;
+}
+
 $('#bStory').onclick = () => setView('story'); $('#bCard').onclick = () => setView('card');
+if ($('#bPng')) $('#bPng').onclick = downloadCardPng;
 $('#bPriv').onclick = () => { buildPanel(); $('#panel').classList.toggle('open'); };
+
 $('#bSave').onclick = () => {
   if (!confirm('Save a copy with your choices baked in?\n\n- Excluded repos are removed entirely.\n- Blurred repos are saved as "Hidden repo #n".\n\nThe copy contains your commit timestamps and only the repo names you chose to show.')) return;
   saveSafeCopy();
